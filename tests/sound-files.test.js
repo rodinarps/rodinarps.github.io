@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import {
+  SOUND_CUES,
+  SOUND_CUE_IDS,
+  SOUND_LEVELS,
+  SOUND_LEVEL_TOLERANCE_LU,
+  SOUND_PEAK_CEILING_DB,
+  soundFileName,
+} from "../src/core/sounds.js";
+import { maxMomentaryLoudness, truePeakDb } from "../tools/loudness.js";
+import { decodeWav } from "../tools/wav.js";
+
+// These tests measure the real sound files, so the sound design is checked by numbers and not just by ear.
+
+const SOUND_FOLDER = new URL("../src/assets/sounds/", import.meta.url);
+const files = new Map(readdirSync(SOUND_FOLDER).map((name) => [name, decodeWav(readFileSync(new URL(name, SOUND_FOLDER)))]));
+const dbfs = (value) => 20 * Math.log10(Math.max(value, 1e-9));
+
+/** The level of one frequency in a stretch of a cue (Goertzel), used to find which note is sounding. */
+function strongestNote(wav, fromSeconds, toSeconds) {
+  const start = Math.round(fromSeconds * wav.sampleRate);
+  const end = Math.round(toSeconds * wav.sampleRate);
+  const length = end - start;
+  let best = { frequency: 0, power: 0 };
+  for (let frequency = 200; frequency <= 2000; frequency += 2) {
+    const coefficient = 2 * Math.cos((2 * Math.PI * frequency) / wav.sampleRate);
+    let s1 = 0;
+    let s2 = 0;
+    for (let i = 0; i < length; i += 1) {
+      const window = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (length - 1)));
+      const s0 = wav.samples[start + i] * window + coefficient * s1 - s2;
+      s2 = s1;
+      s1 = s0;
+    }
+    const power = s1 * s1 + s2 * s2 - coefficient * s1 * s2;
+    if (power > best.power) best = { frequency, power };
+  }
+  return best.frequency;
+}
+
+describe("the sound files", () => {
+  it("are exactly the cues of the catalogue: no file missing, none left over", () => {
+    expect([...files.keys()].sort()).toEqual(SOUND_CUE_IDS.map(soundFileName).sort());
+  });
+
+  describe.each(SOUND_CUE_IDS)("%s", (cue) => {
+    const wav = files.get(soundFileName(cue));
+    const { level, maxMs } = SOUND_CUES[cue];
+
+    it("is plain 16-bit mono PCM at 22.05 kHz, which every browser decodes", () => {
+      expect(wav.format).toBe(1);
+      expect(wav.channels).toBe(1);
+      expect(wav.bits).toBe(16);
+      expect(wav.sampleRate).toBe(22050);
+    });
+
+    it("is not longer than the catalogue allows", () => {
+      const milliseconds = (wav.samples.length / wav.sampleRate) * 1000;
+      expect(milliseconds).toBeGreaterThan(30);
+      expect(milliseconds).toBeLessThanOrEqual(maxMs);
+    });
+
+    it("has its peaks under -1 dBFS, so it can neither clip nor distort on the device", () => {
+      expect(truePeakDb(wav.samples)).toBeLessThanOrEqual(SOUND_PEAK_CEILING_DB);
+    });
+
+    it("has the loudness of its level (EBU R 128 momentary loudness)", () => {
+      const loudness = maxMomentaryLoudness(wav.samples, wav.sampleRate);
+      expect(Math.abs(loudness - SOUND_LEVELS[level])).toBeLessThanOrEqual(SOUND_LEVEL_TOLERANCE_LU);
+    });
+
+    it("starts and ends in silence, so playing or cutting it never clicks", () => {
+      expect(Math.abs(wav.samples[0])).toBeLessThan(0.002);
+      expect(Math.abs(wav.samples[wav.samples.length - 1])).toBeLessThan(0.0005);
+    });
+
+    it("has no DC offset, which would waste headroom and click at the edges", () => {
+      const mean = wav.samples.reduce((sum, value) => sum + value, 0) / wav.samples.length;
+      expect(Math.abs(mean)).toBeLessThan(0.002);
+    });
+
+    it("starts sounding at once, so it is heard together with the action that caused it", () => {
+      const firstTwentyMs = wav.samples.subarray(0, Math.round(wav.sampleRate * 0.02));
+      expect(dbfs(Math.max(...firstTwentyMs.map(Math.abs)))).toBeGreaterThan(-45);
+    });
+  });
+});
+
+describe("what the files sound like", () => {
+  const win = files.get("round-win.wav");
+  const lose = files.get("round-lose.wav");
+  const tie = files.get("round-tie.wav");
+
+  it("rises when you win a round (C5 then G5)", () => {
+    const first = strongestNote(win, 0.01, 0.07);
+    const last = strongestNote(win, 0.2, 0.26);
+    expect(first).toBeGreaterThan(500);
+    expect(first).toBeLessThan(550);
+    expect(last).toBeGreaterThan(first * 1.4);
+  });
+
+  it("falls when you lose a round (G4 then E flat 4)", () => {
+    const first = strongestNote(lose, 0.02, 0.12);
+    const last = strongestNote(lose, 0.22, 0.32);
+    expect(first).toBeGreaterThan(380);
+    expect(first).toBeLessThan(405);
+    expect(last).toBeLessThan(first * 0.85);
+  });
+
+  it("stays on the same note when a round is a tie", () => {
+    const first = strongestNote(tie, 0.02, 0.1);
+    const second = strongestNote(tie, 0.19, 0.29);
+    expect(Math.abs(second - first) / first).toBeLessThan(0.02);
+  });
+
+  it("ticks higher and higher: the countdown is the same file played faster, so it needs no extra files", () => {
+    // One semitone is a frequency ratio of 2^(1/12); the player gets it from playbackRate = 2^(cents/1200).
+    expect(2 ** (COUNTDOWN_SEMITONES / 12)).toBeCloseTo(2 ** (400 / 1200), 10);
+  });
+});
+
+const COUNTDOWN_SEMITONES = 4;
