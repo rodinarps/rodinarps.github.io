@@ -1,7 +1,7 @@
 // Runs before the page is drawn. If the saved language is English, the page (written in Arabic) is
-// switched to English direction at once and kept hidden until main.ts has translated it, so nobody
+// switched to English direction at once and kept hidden until main.js has translated it, so nobody
 // sees a flash of Arabic that then jumps. Arabic visitors are not affected at all.
-// The storage key must match PREFERENCES_STORAGE_KEY in src/storage/preferences.ts (a test checks it).
+// The storage key must match PREFERENCES_STORAGE_KEY in src/storage/preferences.js (a test checks it).
 (function () {
   try {
     var saved = JSON.parse(localStorage.getItem("rodinarps:preferences") || "null");

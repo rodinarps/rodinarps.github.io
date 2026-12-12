@@ -1,7 +1,7 @@
 # RodinaRPS
 
 A browser game: play Rock Paper Scissors against an AI that learns your habits, in Arabic or English.
-Built with TypeScript, Vite and plain CSS — no framework.
+Built with plain JavaScript (ES modules), Vite and plain CSS — no framework and no compiler.
 
 ## Features
 
@@ -13,6 +13,8 @@ Built with TypeScript, Vite and plain CSS — no framework.
 - **Arabic and English** – Arabic by default with a right-to-left layout, English one click away (see [Languages](#languages)).
 - **Match history** – every finished match is saved in your browser (see [Saved history](#saved-history)): totals, win rate, your most played moves, and a list of recent matches.
 - Live score, result banner, progress bar, restart / home controls, responsive layout.
+- **Nothing can be selected by accident** – text, buttons, icons and images cannot be highlighted or dragged
+  (see [No accidental selection](#no-accidental-selection)).
 
 ## Difficulty levels
 
@@ -38,31 +40,41 @@ The levels differ in how well they exploit patterns. The AI's share of rounds ag
 | Tries to outsmart the AI | 33% | 27% | 32% | 70% |
 
 Medium is the original algorithm, so a player who works out how it behaves can out-think it.
-The levels are plain data in `src/core/difficulty.ts` and the guessing methods are in `src/core/predictors.ts`;
-`tests/difficulty-simulation.test.ts` checks their behaviour.
+The levels are plain data in `src/core/difficulty.js` and the guessing methods are in `src/core/predictors.js`;
+`tests/difficulty-simulation.test.js` checks their behaviour.
 
 ## Settings are checked, never changed
 
-The number typed for minutes or rounds is checked as you type (`validateSetting` in `src/core/settings.ts`): only a whole number
-inside the mode's limits is accepted (`MODE_CONFIG` in `src/core/constants.ts`: 1–60 minutes, 1–100 rounds).
+The number typed for minutes or rounds is checked as you type (`validateSetting` in `src/core/settings.js`): only a whole number
+inside the mode's limits is accepted (`MODE_CONFIG` in `src/core/constants.js`: 1–60 minutes, 1–100 rounds).
 Anything else shows an error and keeps **Start** disabled; the value is never silently lowered to the limit.
 Arabic-Indic digits (٣٠) and Persian digits (۳۰) are understood.
+
+## No accidental selection
+
+Double taps, long presses, dragging and Ctrl+A never highlight anything on the page.
+
+- **CSS:** `*, *::before, *::after` in `src/styles/main.css` set `user-select: none` (and the `-webkit-` versions, the iPhone
+  press-and-hold menu and the tap flash are switched off too).
+- **Code:** `src/ui/noSelection.js` also cancels the `selectstart` and `dragstart` events, for browsers that only half follow the CSS.
+- **The one exception** is the number field of the settings dialog (`input { user-select: text }`): Safari refuses to let
+  people type in a field that blocks selection. `tests/noSelection.test.js` checks that it is the only exception.
 
 ## Languages
 
 Arabic is the default and English is one click away. Your choice (and your last difficulty) is remembered in this
 browser under `rodinarps:preferences`.
 
-- **All text** lives in `src/i18n/ar.ts` and `src/i18n/en.ts`. TypeScript refuses to compile if one language is missing a key,
-  and the tests check that both use the same `{placeholders}`.
+- **All text** lives in `src/i18n/ar.js` and `src/i18n/en.js`. There is no compiler to notice a missing translation,
+  so the tests check that both languages have the same keys and the same `{placeholders}`.
 - **Text in `index.html`** is marked `data-i18n="key"` and filled in for the chosen language. The HTML itself holds the Arabic text,
-  so the page is right before any script runs; a test checks it matches `ar.ts`.
+  so the page is right before any script runs; a test checks it matches `ar.js`.
 - **Right to left:** `<html dir>` follows the language and the CSS uses logical properties (`margin-inline-start`, ...),
   with arrows mirrored.
 - **Numbers** use Western digits in both languages, so they match the score and timer font.
 - **No flash on load:** `public/early-language.js` runs before the first paint; if English was saved it switches the page
-  direction at once and keeps the page hidden until `main.ts` has translated it. Arabic visitors are never hidden.
-- **To add a language:** copy `en.ts`, add it to `LANGUAGES` and `DIRECTION` in `src/i18n/index.ts`, and bundle a font that covers its letters.
+  direction at once and keeps the page hidden until `main.js` has translated it. Arabic visitors are never hidden.
+- **To add a language:** copy `en.js`, add it to `LANGUAGES` and `DIRECTION` in `src/i18n/index.js`, and bundle a font that covers its letters.
 
 ## Development
 
@@ -72,8 +84,7 @@ Requires Node.js 20.19+ (or 22.12+).
 npm install
 npm run dev        # dev server with hot reload
 npm test           # unit tests (Vitest)
-npm run typecheck  # TypeScript check only
-npm run build      # type-check + production build into dist/
+npm run build      # production build into dist/
 npm run preview    # serve the production build locally
 ```
 
@@ -81,37 +92,38 @@ npm run preview    # serve the production build locally
 
 ```
 src/
-├── main.ts               # entry point: loads preferences, picks the language, starts the app
-├── app.ts                # controller: connects the game rules to the page
+├── main.js               # entry point: loads preferences, picks the language, starts the app
+├── app.js                # controller: connects the game rules to the page
 ├── core/                 # game rules, no DOM, fully unit-tested
-│   ├── types.ts          # Choice, Mode, Difficulty, MatchRecord, ...
-│   ├── constants.ts      # mode settings (presets, min/max), UI timing, limits
-│   ├── rules.ts          # who beats whom
-│   ├── settings.ts       # checks the minutes / rounds typed in the settings dialog
-│   ├── difficulty.ts     # the four levels and what each one does
-│   ├── predictors.ts     # ways of guessing your next move
-│   ├── opponent.ts       # the AI's move selection
-│   ├── match.ts          # one game session: scores, rounds, time/rounds left
-│   ├── record.ts         # a finished match as saved data, plus validation and upgrade of saved data
-│   └── stats.ts          # totals and per-move statistics from saved matches
-├── i18n/                 # en.ts, ar.ts and the t() helper
+│   ├── types.js          # JSDoc descriptions of Choice, Mode, Difficulty, MatchRecord, ...
+│   ├── constants.js      # mode settings (presets, min/max), UI timing, limits
+│   ├── rules.js          # who beats whom
+│   ├── settings.js       # checks the minutes / rounds typed in the settings dialog
+│   ├── difficulty.js     # the four levels and what each one does
+│   ├── predictors.js     # ways of guessing your next move
+│   ├── opponent.js       # the AI's move selection
+│   ├── match.js          # one game session: scores, rounds, time/rounds left
+│   ├── record.js         # a finished match as saved data, plus validation and upgrade of saved data
+│   └── stats.js          # totals and per-move statistics from saved matches
+├── i18n/                 # en.js, ar.js and the t() helper
 ├── storage/
-│   ├── browserStorage.ts # localStorage access that never throws
-│   ├── historyStore.ts   # saves matches; backup export / import
-│   └── preferences.ts    # remembers language and difficulty
+│   ├── browserStorage.js # localStorage access that never throws
+│   ├── historyStore.js   # saves matches; backup export / import
+│   └── preferences.js    # remembers language and difficulty
 ├── ui/                   # everything that touches the page
-│   ├── view.ts           # screens, scores, progress bar, banner, toast
-│   ├── historyView.ts    # the match history screen
-│   ├── settingsDialog.ts # "how long / how many rounds, and how hard?" dialog
-│   ├── language.ts       # switches language, direction and page texts
-│   ├── messages.ts       # banners and toasts, built from the current language
-│   ├── icons.ts          # inline SVG icons (createIcon, hydrateIcons)
-│   ├── format.ts         # small formatting helpers
-│   ├── download.ts       # saves a text file through the browser's download
-│   └── dom.ts            # querySelector that fails loudly, element builder
-├── pwa.ts                # registers the service worker, shows the "Install app" button
+│   ├── view.js           # screens, scores, progress bar, banner, toast
+│   ├── historyView.js    # the match history screen
+│   ├── settingsDialog.js # "how long / how many rounds, and how hard?" dialog
+│   ├── language.js       # switches language, direction and page texts
+│   ├── noSelection.js    # stops text and buttons from being selected or dragged
+│   ├── messages.js       # banners and toasts, built from the current language
+│   ├── icons.js          # inline SVG icons (createIcon, hydrateIcons)
+│   ├── format.js         # small formatting helpers
+│   ├── download.js       # saves a text file through the browser's download
+│   └── dom.js            # querySelector that fails loudly, element builder
+├── pwa.js                # registers the service worker, shows the "Install app" button
 ├── pwa/service-worker.js # the service worker template (filled in at build time)
-├── utils/timers.ts       # tiny wrappers around setInterval / setTimeout
+├── utils/timers.js       # tiny wrappers around setInterval / setTimeout
 ├── assets/fonts/         # DM Sans + Space Grotesk (latin) and Cairo (Arabic), woff2
 ├── assets/icons/         # SVG icons: Twemoji art + Lucide UI icons
 └── styles/main.css
@@ -122,7 +134,7 @@ THIRD_PARTY_NOTICES.md    # fonts and icons: authors and licenses
 ```
 
 The rules in `core/` never touch the DOM or timers, so they can be tested without a browser.
-`ui/` never decides game logic; `app.ts` is the only place where the two meet.
+`ui/` never decides game logic; `app.js` is the only place where the two meet.
 
 ## Saved history
 
@@ -141,7 +153,7 @@ when it started, the mode, setting and difficulty, the final score, and every ro
 - **Older data:** matches saved before difficulty levels existed (format version 1, with `cpuScore`) are read as Medium matches
   against the AI and saved in the current format (version 2) the next time something is added. Old backup files still import.
 - **Changing the saved format:** saved data is validated when read (`isMatchRecord`, `upgradeRecord`). If you change the shape of
-  `MatchRecord`, bump `RECORD_VERSION` in `src/core/record.ts` and convert old data instead of dropping it.
+  `MatchRecord`, bump `RECORD_VERSION` in `src/core/record.js` and convert old data instead of dropping it.
 
 ## Offline and installable
 
@@ -149,7 +161,7 @@ After the first visit the whole game is stored on the device, so it opens and pl
 installed like an app. It is a Progressive Web App built by hand, with no extra libraries.
 
 - **How it works:** `src/pwa/service-worker.js` keeps every file of the game in a cache and answers from it.
-  After each build `build/precache-plugin.ts` writes `dist/sw.js` with the list of files and a version made from their contents,
+  After each build `build/precache-plugin.js` writes `dist/sw.js` with the list of files and a version made from their contents,
   so every release gets its own cache. The worker is only registered in the production build (never under `npm run dev`).
 - **Installing:** Chrome, Edge and Android show an **Install app** button on the menu (or use the browser's own install option).
   On iPhone and iPad use Safari's **Share → Add to Home Screen**.
@@ -177,12 +189,12 @@ The game makes **no requests to any other site**: no CDN, no web-font service, n
   and are shipped with the build.
 - **Enforced by the browser** – the production build adds a `Content-Security-Policy` that only allows
   same-origin scripts, styles and fonts, so an accidental external link is blocked instead of silently loading.
-- **Enforced by the tests** – `tests/self-contained.test.ts` fails if `index.html` or anything in `src/` contains an
+- **Enforced by the tests** – `tests/self-contained.test.js` fails if `index.html` or anything in `src/` contains an
   external URL, or a character the bundled fonts don't cover (e.g. an emoji typed by mistake).
 
 What is still outside the project:
 
-- **Build tools** (Vite, TypeScript, Vitest) come from npm at build time only; versions are pinned in `package-lock.json`
+- **Build tools** (Vite, Vitest) come from npm at build time only; versions are pinned in `package-lock.json`
   and none of them ship with the game.
 - **Hosting** – GitHub Pages is just one option. `npm run build` produces plain static files in `dist/`
   that can be served from any web server.

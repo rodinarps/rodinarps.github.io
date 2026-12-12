@@ -54,6 +54,17 @@
 
 * { box-sizing: border-box; }
 
+/* Nothing on the page can be selected, highlighted or dragged by accident. */
+*, *::before, *::after {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none; /* no copy / share menu when pressing and holding (iPhone, iPad) */
+  -webkit-tap-highlight-color: transparent; /* no gray flash when tapping (Android, iPhone) */
+}
+/* The one exception: the number typed in the settings dialog. Safari refuses to let people type in a field that blocks selection. */
+input { -webkit-user-select: text; user-select: text; }
+img, svg { -webkit-user-drag: none; }
+
 /* Inline SVG icons (src/assets/icons) scale with the font-size of their parent. */
 .icon { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -.125em; }
 [hidden] { display: none !important; }
@@ -122,7 +133,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .eyebrow { margin: 0 0 9px; color: var(--orange-light); font-size: 10px; font-weight: 800; letter-spacing: 3.3px; }
 h1 { margin: 0; font: 700 clamp(31px, 5vw, 48px)/1.08 var(--font-display); letter-spacing: -2.2px; }
 .title-accent { color: var(--purple-light); }
-.hero-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 
 .game-card {
   position: relative;
@@ -188,9 +198,7 @@ h1 { margin: 0; font: 700 clamp(31px, 5vw, 48px)/1.08 var(--font-display); lette
 .player-score-side strong { color: var(--win); }
 .ai-score-side strong { color: var(--lose); }
 .score-divider { color: #776a9d; font: 600 21px var(--font-display); }
-.preview-scoreboard { margin-bottom: 28px; }
-.preview-scoreboard .score-side strong { color: var(--tie); }
-.mode-heading, .choose-heading {
+.choose-heading {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -201,9 +209,9 @@ h1 { margin: 0; font: 700 clamp(31px, 5vw, 48px)/1.08 var(--font-display); lette
   letter-spacing: 2px;
   text-align: center;
 }
-.mode-heading-line, .choose-line { height: 1px; width: min(11vw, 74px); background: linear-gradient(90deg, transparent, rgba(169, 155, 201, .35)); }
-.mode-heading-line:last-child, .choose-line:last-child { transform: rotate(180deg); }
-.mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; width: min(100%, 900px); margin: 19px auto 0; }
+.choose-line { height: 1px; width: min(11vw, 74px); background: linear-gradient(90deg, transparent, rgba(169, 155, 201, .35)); }
+.choose-line:last-child { transform: rotate(180deg); }
+.mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; width: min(100%, 900px); margin: 0 auto; }
 .mode-card {
   position: relative;
   display: flex;
@@ -241,8 +249,6 @@ h1 { margin: 0; font: 700 clamp(31px, 5vw, 48px)/1.08 var(--font-display); lette
 .mode-rounds .mode-card-action { color: var(--orange-light); }
 .mode-free .mode-card-action { color: var(--win); }
 .mode-card-action [data-icon] { font-size: 15px; }
-.home-footnote { margin: 22px 0 0; color: #81759f; text-align: center; font-size: 10px; }
-.home-footnote [data-icon] { margin-inline-end: 4px; color: var(--orange-light); }
 
 .home-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
 .history-link {
@@ -439,18 +445,16 @@ h1 { margin: 0; font: 700 clamp(31px, 5vw, 48px)/1.08 var(--font-display); lette
 @media (max-width: 640px) {
   .app-shell { width: min(100% - 24px, 540px); padding-top: 16px; }
   .hero-copy { margin: 27px 0 17px; }
-  .hero-subtitle { font-size: 11px; }
   .game-card { min-height: 0; padding: 15px 13px 20px; border-radius: 19px; }
   .result-banner { min-height: 45px; padding: 8px 9px; gap: 7px; font-size: 10px; }
   .home-screen { padding-top: 17px; }
   .scoreboard { min-height: 67px; gap: 25px; margin-bottom: 22px; }
-  .mode-grid { gap: 9px; margin-top: 14px; }
+  .mode-grid { gap: 9px; }
   .mode-card { min-height: 163px; padding: 14px 12px 13px; }
   .mode-icon { width: 35px; height: 35px; margin-bottom: 10px; font-size: 22px; }
   .mode-card-title { font-size: 14px; }
   .mode-card-description { font-size: 9px; line-height: 1.45; }
   .mode-card-action { padding-top: 12px; font-size: 7px; letter-spacing: .9px; }
-  .home-footnote { font-size: 9px; }
   .game-screen { padding-top: 16px; }
   .history-screen { padding-top: 16px; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -477,8 +481,8 @@ h1 { margin: 0; font: 700 clamp(31px, 5vw, 48px)/1.08 var(--font-display); lette
   .brand-name { font-size: 19px; }
   .topbar-meta { font-size: 8px; letter-spacing: 1px; }
   h1 { font-size: 29px; }
-  .mode-heading, .choose-heading { gap: 7px; font-size: 8px; letter-spacing: 1.4px; }
-  .mode-heading-line, .choose-line { width: 22px; }
+  .choose-heading { gap: 7px; font-size: 8px; letter-spacing: 1.4px; }
+  .choose-line { width: 22px; }
   .mode-card-title { font-size: 13px; }
   .mode-card-description { font-size: 8px; }
   .control-button { padding: 7px 7px; }
@@ -496,18 +500,17 @@ h1 { margin: 0; font: 700 clamp(31px, 5vw, 48px)/1.08 var(--font-display); lette
 
 /* ---------- Arabic / right-to-left ---------- */
 [dir="rtl"] .flip-rtl { transform: scaleX(-1); }
-[dir="rtl"] .mode-heading-line:first-child, [dir="rtl"] .choose-line:first-child { transform: rotate(180deg); }
-[dir="rtl"] .mode-heading-line:last-child, [dir="rtl"] .choose-line:last-child { transform: none; }
+[dir="rtl"] .choose-line:first-child { transform: rotate(180deg); }
+[dir="rtl"] .choose-line:last-child { transform: none; }
 
 /* Letter spacing pulls Arabic letters apart, so it is switched off. */
 html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after { letter-spacing: normal !important; }
 
 /* Arabic letters need more size than the small Latin captions. */
 html[lang="ar"] h1 { line-height: 1.3; }
-html[lang="ar"] .hero-subtitle { font-size: 14px; }
 html[lang="ar"] .result-banner { font-size: 13px; }
 html[lang="ar"] .mode-card-description { font-size: 13px; }
-html[lang="ar"] :is(.topbar-meta, .eyebrow, .mode-heading, .choose-heading, .mode-card-action, .home-footnote, .fighter-label, .choice-name, .control-button, .history-subheading, .history-summary) { font-size: 12px; }
+html[lang="ar"] :is(.topbar-meta, .eyebrow, .choose-heading, .mode-card-action, .fighter-label, .choice-name, .control-button, .history-subheading, .history-summary) { font-size: 12px; }
 html[lang="ar"] :is(.score-caption, .fighter-name, .progress-meta, .dialog-kicker, .preset-button span, .custom-setting label, .setting-label, .input-hint, .stat-label, .match-date, .move-meta, .match-badge, .history-note) { font-size: 11px; }
 html[lang="ar"] .footer-note { font-size: 10px; }
 
