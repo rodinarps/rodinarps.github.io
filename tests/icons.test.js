@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import indexHtml from "../index.html?raw";
 import { iconMarkup, isIconName } from "../src/ui/icons.js";
+import { ICON_SVG } from "../src/ui/iconSvg.js";
 
 const ALL_ICONS = [
   "rock",
@@ -31,7 +32,7 @@ const ALL_ICONS = [
 ];
 
 describe("icons", () => {
-  it.each(ALL_ICONS)("%s has an inline SVG file", (name) => {
+  it.each(ALL_ICONS)("%s has inline SVG art", (name) => {
     const markup = iconMarkup(name);
     expect(markup.startsWith("<svg")).toBe(true);
     expect(markup).toContain('class="icon"');
@@ -39,6 +40,10 @@ describe("icons", () => {
     expect(markup).not.toMatch(/<!--/); // license comments are stripped from the page
     expect(markup).not.toMatch(/https?:\/\//); // no xmlns URL inlined
     expect(markup).not.toMatch(/\sstyle=/); // inline styles would be blocked by the CSP
+  });
+
+  it("has art for exactly the icons the game uses: nothing missing, nothing left over", () => {
+    expect(Object.keys(ICON_SVG).sort()).toEqual([...ALL_ICONS].sort());
   });
 
   it("only keeps width/height on inner shapes, not on the root tag", () => {

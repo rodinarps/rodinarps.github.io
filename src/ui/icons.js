@@ -1,5 +1,7 @@
+import { ICON_SVG } from "./iconSvg.js";
+
 /**
- * Every icon the game uses. Each one has a matching file in src/assets/icons/.
+ * Every icon the game uses. Each one has an entry in iconSvg.js.
  * The three choices (rock, paper, scissors) share their names with their icons.
  */
 const ICON_NAMES = [
@@ -38,13 +40,7 @@ export const MODE_ICON = {
   free: "infinity",
 };
 
-const rawIcons = import.meta.glob("../assets/icons/**/*.svg", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-
-/** Prepares an SVG file for inlining: no comments, no size or namespace, hidden from screen readers. */
+/** Prepares an icon's SVG text for inlining: no comments, no size or namespace, hidden from screen readers. */
 function prepare(svg) {
   return svg
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -56,9 +52,7 @@ function prepare(svg) {
     );
 }
 
-const markupByName = new Map(
-  Object.entries(rawIcons).map(([path, svg]) => [(path.split("/").pop() ?? path).replace(/\.svg$/, ""), prepare(svg)]),
-);
+const markupByName = new Map(Object.entries(ICON_SVG).map(([name, svg]) => [name, prepare(svg)]));
 
 export function isIconName(value) {
   return ICON_NAMES.includes(value);
@@ -66,7 +60,7 @@ export function isIconName(value) {
 
 export function iconMarkup(name) {
   const markup = markupByName.get(name);
-  if (!markup) throw new Error(`Missing icon file: ${name}.svg`);
+  if (!markup) throw new Error(`Missing icon art: ${name} (add it to src/ui/iconSvg.js)`);
   return markup;
 }
 

@@ -2,22 +2,28 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+  <!--
+    The game is fully self-contained: scripts, styles and fonts all come from this same address.
+    This policy makes the browser enforce that, so an accidental CDN link or tracker is blocked instead of silently loading.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; manifest-src 'self'; img-src 'self'; base-uri 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#120f1f" />
   <meta id="meta-description" name="description" content="RodinaRPS: لعبة حجر ورقة مقص ضد الذكاء الاصطناعي. العب بالوقت أو بعدد الجولات." />
   <title>RodinaRPS · حجر ورقة مقص</title>
   <script src="early-language.js"></script>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <script src="needs-server.js"></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RodinaRPS" />
-  <link rel="preload" href="/src/assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/src/assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/src/assets/fonts/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/src/styles/main.css" />
-  <script type="module" src="/src/main.js"></script>
+  <link rel="preload" href="src/assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="src/assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="src/assets/fonts/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="src/styles/main.css" />
+  <script type="module" src="src/main.js"></script>
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>

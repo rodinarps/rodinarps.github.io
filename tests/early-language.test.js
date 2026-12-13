@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import earlyScript from "../public/early-language.js?raw";
+import earlyScript from "../early-language.js?raw";
 import indexHtml from "../index.html?raw";
 import { PREFERENCES_STORAGE_KEY } from "../src/storage/preferences.js";
 

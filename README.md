@@ -1,7 +1,8 @@
 # RodinaRPS
 
 A browser game: play Rock Paper Scissors against an AI that learns your habits, in Arabic or English.
-Built with plain JavaScript (ES modules), Vite and plain CSS — no framework and no compiler.
+Built with plain JavaScript (ES modules) and plain CSS: no framework, no compiler and **no build step**.
+The files in this repository are the game; a web server serves them exactly as they are.
 
 ## Features
 
@@ -72,25 +73,54 @@ browser under `rodinarps:preferences`.
 - **Right to left:** `<html dir>` follows the language and the CSS uses logical properties (`margin-inline-start`, ...),
   with arrows mirrored.
 - **Numbers** use Western digits in both languages, so they match the score and timer font.
-- **No flash on load:** `public/early-language.js` runs before the first paint; if English was saved it switches the page
+- **No flash on load:** `early-language.js` runs before the first paint; if English was saved it switches the page
   direction at once and keeps the page hidden until `main.js` has translated it. Arabic visitors are never hidden.
 - **To add a language:** copy `en.js`, add it to `LANGUAGES` and `DIRECTION` in `src/i18n/index.js`, and bundle a font that covers its letters.
 
-## Development
+## Running the game
 
-Requires Node.js 20.19+ (or 22.12+).
+There is no build step and nothing to install to play or edit the game: the browser loads the files as they are.
+It only needs a web server, because browsers refuse to run a page's scripts when `index.html` is double-clicked
+(an address starting with `file://`). From the project folder run any static server, for example:
+
+```bash
+python -m http.server 8000   # then open localhost:8000
+npx serve                    # or the "Live Server" extension of VS Code
+```
+
+Edit a file, reload the page, and the change is there. If you do double-click `index.html`, a note appears that tells you this
+(`needs-server.js`).
+
+## Tests
+
+Only the tests use a tool (Vitest, from npm). The game itself does not depend on it.
 
 ```bash
 npm install
-npm run dev        # dev server with hot reload
-npm test           # unit tests (Vitest)
-npm run build      # production build into dist/
-npm run preview    # serve the production build locally
+npm test           # requires Node.js 20.19+ (or 22.12+)
 ```
+
+Without a build tool a few things are done by hand, and the tests (`tests/no-build.test.js`, `tests/pwa.test.js`,
+`tests/deploy.test.js`) fail with a clear message if one is forgotten:
+
+- **Write the `.js` ending in every `import`** (`from "./app.js"`), and spell file names exactly: capital letters matter on
+  the real website even if your computer ignores them.
+- **Use addresses relative to the page** in `index.html` (`src/main.js`, not `/src/main.js`), so the game works at
+  `https://<user>.github.io/<repo>/` as well as on its own domain.
+- **Added a file to the game?** Add it to `PRECACHE_URLS` in `sw.js`, so it also works offline. A new file or folder at the
+  top level of the project must also be added to the `cp -r` line of `.github/workflows/deploy.yml`.
+- **Do not use features that only exist inside a build tool:** `import.meta.env`, `import.meta.glob`, `import x from "y?raw"`.
 
 ## Project structure
 
 ```
+index.html                # the page: all the text is here in Arabic, filled in for the chosen language by main.js
+sw.js                     # the offline worker (it lists every file of the game by hand)
+manifest.webmanifest      # makes the game installable
+early-language.js         # runs before the first paint, so English never flashes Arabic
+needs-server.js           # the note shown when index.html is double-clicked
+favicon.svg, icons/       # the site icon and the app icons
+licenses/                 # full license texts of the fonts and icons
 src/
 ├── main.js               # entry point: loads preferences, picks the language, starts the app
 ├── app.js                # controller: connects the game rules to the page
@@ -118,19 +148,17 @@ src/
 │   ├── noSelection.js    # stops text and buttons from being selected or dragged
 │   ├── messages.js       # banners and toasts, built from the current language
 │   ├── icons.js          # inline SVG icons (createIcon, hydrateIcons)
+│   ├── iconSvg.js        # the art of every icon, as SVG text (Twemoji + Lucide)
 │   ├── format.js         # small formatting helpers
 │   ├── download.js       # saves a text file through the browser's download
 │   └── dom.js            # querySelector that fails loudly, element builder
 ├── pwa.js                # registers the service worker, shows the "Install app" button
-├── pwa/service-worker.js # the service worker template (filled in at build time)
 ├── utils/timers.js       # tiny wrappers around setInterval / setTimeout
 ├── assets/fonts/         # DM Sans + Space Grotesk (latin) and Cairo (Arabic), woff2
-├── assets/icons/         # SVG icons: Twemoji art + Lucide UI icons
 └── styles/main.css
-build/                    # build-time plugin that writes dist/sw.js (file list + version)
-public/                   # favicon.svg, manifest, app icons, early-language.js and license texts, copied as-is into the build
-tests/                    # Vitest unit tests + guards against external requests and system glyphs
+tests/                    # Vitest tests + guards: no external requests, no system glyphs, paths and file lists that a build would have checked
 THIRD_PARTY_NOTICES.md    # fonts and icons: authors and licenses
+.github/workflows/        # runs the tests, then publishes the files to GitHub Pages
 ```
 
 The rules in `core/` never touch the DOM or timers, so they can be tested without a browser.
@@ -160,18 +188,20 @@ when it started, the mode, setting and difficulty, the final score, and every ro
 After the first visit the whole game is stored on the device, so it opens and plays **without internet**, and it can be
 installed like an app. It is a Progressive Web App built by hand, with no extra libraries.
 
-- **How it works:** `src/pwa/service-worker.js` keeps every file of the game in a cache and answers from it.
-  After each build `build/precache-plugin.js` writes `dist/sw.js` with the list of files and a version made from their contents,
-  so every release gets its own cache. The worker is only registered in the production build (never under `npm run dev`).
+- **How it works:** `sw.js` keeps every file of the game in a cache (the list is `PRECACHE_URLS`, written by hand) and answers from it.
+  Every time the game is opened, each file is shown from the device at once and downloaded again in the background.
+  The worker is only switched on for the real website: on `localhost` it stays off, so your edits show at once
+  (add `?sw` to the address to try it there; opening it without `?sw` removes it again).
 - **Installing:** Chrome, Edge and Android show an **Install app** button on the menu (or use the browser's own install option).
   On iPhone and iPad use Safari's **Share → Add to Home Screen**.
 - **Updates:** a new release is downloaded in the background when someone visits, and is shown the next time they open the game
-  (reload twice to see it right away). The old cache is deleted automatically.
+  (reload twice to see it right away). You do not need to change anything in `sw.js` for that. Only when you *delete or rename*
+  a file, also change `CACHE_NAME` (`rodinarps-1` to `rodinarps-2`) so the old copies are thrown away.
 - **Saved data:** history and preferences live in `localStorage`, so they keep working offline. An app added to the iPhone
   Home Screen may keep its own separate storage; use **Export backup / Import backup** to move a history across.
-- **Testing it:** run `npm run build && npm run preview`, open the page, then in the browser's developer tools
+- **Testing it:** run a local server, open `localhost:8000/?sw`, then in the browser's developer tools
   (Application → Service Workers) tick **Offline** and reload.
-- **Icons:** `public/icons/` holds the 192px, 512px, maskable and Apple icons, made from `public/favicon.svg` on the game's purple
+- **Icons:** `icons/` holds the 192px, 512px, maskable and Apple icons, made from `favicon.svg` on the game's purple
   background. Keep the hand inside the middle ~55% of the maskable one, because Android crops it to different shapes.
 - **Turning it off:** removing the registration is not enough, because browsers keep an installed worker. Ship a `sw.js` that
   calls `registration.unregister()` first.
@@ -184,20 +214,21 @@ The game makes **no requests to any other site**: no CDN, no web-font service, n
   (variable `woff2`, subsets) under the SIL Open Font License 1.1.
 - **Emoji and symbols** – no emoji or special characters are drawn by the visitor's operating system.
   The hands and result icons are Twemoji (CC BY 4.0) and the interface icons are Lucide (ISC), all inlined as SVG
-  from `src/assets/icons/`, so the game looks the same on every device.
-- **Licenses** – see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the full texts are in `public/licenses/`
-  and are shipped with the build.
-- **Enforced by the browser** – the production build adds a `Content-Security-Policy` that only allows
+  from `src/ui/iconSvg.js`, so the game looks the same on every device.
+- **Licenses** – see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the full texts are in `licenses/`
+  and are published with the game.
+- **Enforced by the browser** – `index.html` carries a `Content-Security-Policy` that only allows
   same-origin scripts, styles and fonts, so an accidental external link is blocked instead of silently loading.
 - **Enforced by the tests** – `tests/self-contained.test.js` fails if `index.html` or anything in `src/` contains an
   external URL, or a character the bundled fonts don't cover (e.g. an emoji typed by mistake).
 
 What is still outside the project:
 
-- **Build tools** (Vite, Vitest) come from npm at build time only; versions are pinned in `package-lock.json`
-  and none of them ship with the game.
-- **Hosting** – GitHub Pages is just one option. `npm run build` produces plain static files in `dist/`
-  that can be served from any web server.
+- **The test tool** (Vitest) comes from npm and is only used to run the tests; its version is pinned in `package-lock.json`
+  and nothing from it ships with the game.
+- **Hosting** – GitHub Pages is just one option: `.github/workflows/deploy.yml` runs the tests and then publishes the game's files
+  exactly as they are (`index.html`, `sw.js`, `manifest.webmanifest`, `favicon.svg`, `early-language.js`, `needs-server.js`,
+  `icons/`, `licenses/` and `src/`). Any web server that can serve static files works the same way: upload those files.
 
 ## Browser note
 

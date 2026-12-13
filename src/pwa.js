@@ -1,11 +1,29 @@
-/** Chrome's "install this app" event, which TypeScript does not know about yet. */
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 
 /**
- * Lets the game work without internet. It does nothing while developing (so nothing is cached under your feet)
- * and silently gives up where the browser has no service workers: the game works the same, just online only.
+ * The offline worker stays off on your own computer (localhost), so nothing is stored under your feet while you
+ * edit the game. Add ?sw to the address to try it there. Everywhere else (the real website) it is on.
+ */
+export function shouldRegisterServiceWorker({ hostname, search }) {
+  const developing = LOCAL_HOSTS.includes(hostname);
+  return !developing || new URLSearchParams(search).has("sw");
+}
+
+/**
+ * Lets the game work without internet. It silently gives up where the browser has no service workers:
+ * the game works the same, just online only.
  */
 export function registerServiceWorker() {
-  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  if (!("serviceWorker" in navigator)) return;
+
+  if (!shouldRegisterServiceWorker(window.location)) {
+    // Remove a worker left over from an earlier ?sw test, so edits show up on a normal reload.
+    void navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) => registrations.forEach((registration) => void registration.unregister()))
+      .catch(() => {});
+    return;
+  }
 
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {
