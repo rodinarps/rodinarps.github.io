@@ -67,7 +67,6 @@ export class GameView {
     this.finishButton.addEventListener("click", handlers.onFinish);
     requireElement("#restart-button").addEventListener("click", handlers.onRestart);
     requireElement("#home-button").addEventListener("click", handlers.onHome);
-    requireElement("#quit-button").addEventListener("click", handlers.onQuit);
     requireElement("#language-toggle").addEventListener("click", handlers.onToggleLanguage);
   }
 

@@ -19,7 +19,6 @@ const ALL_ICONS = [
   "play",
   "rotate-cw",
   "house",
-  "x",
   "sparkle",
   "history",
   "download",

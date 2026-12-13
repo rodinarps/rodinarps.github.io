@@ -22,7 +22,6 @@ const ICON_NAMES = [
   "play",
   "rotate-cw",
   "house",
-  "x",
   "sparkle",
   "history",
   "download",

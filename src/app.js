@@ -50,7 +50,6 @@ export class App {
       onFinish: () => this.requestFinish(),
       onRestart: () => this.requestRestart(),
       onHome: () => this.requestHome(),
-      onQuit: () => this.view.showToast(t("msg.quit")),
       onToggleLanguage: () => this.toggleLanguage(),
     });
     this.historyView.bind({

@@ -13,7 +13,9 @@ The files in this repository are the game; a web server serves them exactly as t
 - **Four difficulty levels** – Easy, Medium, Hard and Extreme (see [Difficulty levels](#difficulty-levels)).
 - **Arabic and English** – Arabic by default with a right-to-left layout, English one click away (see [Languages](#languages)).
 - **Match history** – every finished match is saved in your browser (see [Saved history](#saved-history)): totals, win rate, your most played moves, and a list of recent matches.
-- Live score, result banner, progress bar, restart / home controls, responsive layout.
+- Live score, result banner, progress bar, pause / restart / home controls.
+- **Fills any screen** – the game grows to the size of the window on desktops, laptops, tablets and phones, in both
+  directions (see [Fits any screen](#fits-any-screen)).
 - **Nothing can be selected by accident** – text, buttons, icons and images cannot be highlighted or dragged
   (see [No accidental selection](#no-accidental-selection)).
 
@@ -60,6 +62,25 @@ Double taps, long presses, dragging and Ctrl+A never highlight anything on the p
 - **Code:** `src/ui/noSelection.js` also cancels the `selectstart` and `dragstart` events, for browsers that only half follow the CSS.
 - **The one exception** is the number field of the settings dialog (`input { user-select: text }`): Safari refuses to let
   people type in a field that blocks selection. `tests/noSelection.test.js` checks that it is the only exception.
+
+## Fits any screen
+
+The card fills the window, and the whole interface scales with it. It is checked with real browsers at 1920×1080, 1440p,
+laptop, tablet and phone sizes, portrait and landscape.
+
+- **One size for everything:** all sizes in `src/styles/main.css` are in `rem`, and `html { font-size: clamp(16px, ...) }`
+  sets the root size from the window. Phones and small windows keep 16px (the original size); on bigger screens the game
+  grows until the width or the height of the screen runs out, so it fits without scrolling.
+- **The card takes the height that is left** (`.game-card { flex: 1 0 auto }`), and the menu and the game keep their content
+  in the middle of it. On big screens the menu cards, icons and text also grow with the height.
+- **Short screens** (`max-height: 800px`) get tighter spacing so the game still fits. **Landscape phones**
+  (`max-height: 520px`) show the game in two columns.
+- **Space under the top bar:** the card never touches the logo. The big title is only shown on the menu, so the game and
+  history screens rely on this gap (`.topbar { margin-bottom }`).
+- The history list is the one screen that can be longer than the window; it scrolls like any page.
+
+When you change the style, **write sizes in `rem`** (`1.25rem`, not `20px`) or the part you touch will stop growing with the
+screen. Real pixels are only for hairlines (1–3px). `tests/layout.test.js` checks this.
 
 ## Languages
 
@@ -109,6 +130,7 @@ Without a build tool a few things are done by hand, and the tests (`tests/no-bui
   `https://<user>.github.io/<repo>/` as well as on its own domain.
 - **Added a file to the game?** Add it to `PRECACHE_URLS` in `sw.js`, so it also works offline. A new file or folder at the
   top level of the project must also be added to the `cp -r` line of `.github/workflows/deploy.yml`.
+- **Size things in `rem`, not `px`,** so they grow with the screen (see [Fits any screen](#fits-any-screen)).
 - **Do not use features that only exist inside a build tool:** `import.meta.env`, `import.meta.glob`, `import x from "y?raw"`.
 
 ## Project structure
@@ -229,10 +251,6 @@ What is still outside the project:
 - **Hosting** – GitHub Pages is just one option: `.github/workflows/deploy.yml` runs the tests and then publishes the game's files
   exactly as they are (`index.html`, `sw.js`, `manifest.webmanifest`, `favicon.svg`, `early-language.js`, `needs-server.js`,
   `icons/`, `licenses/` and `src/`). Any web server that can serve static files works the same way: upload those files.
-
-## Browser note
-
-The **Quit** button shows a message instead of closing the tab, because browsers don't let a page close itself.
 
 ## License
 
