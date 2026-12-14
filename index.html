@@ -84,28 +84,29 @@
       </section>
 
       <section id="game-screen" class="game-screen" hidden>
-        <div class="scoreboard live-scoreboard" aria-label="النتيجة الحالية" data-i18n-aria-label="score.liveAria">
-          <div class="score-side player-score-side">
-            <span class="score-caption" data-i18n="score.you">أنت</span>
-            <strong id="player-score">0</strong>
-          </div>
-          <span class="score-divider">:</span>
-          <div class="score-side ai-score-side">
-            <span class="score-caption" data-i18n="score.ai">AI</span>
-            <strong id="ai-score">0</strong>
-          </div>
-        </div>
-
         <div class="arena">
           <div class="fighter fighter-player">
             <span class="fighter-label" data-i18n="score.you">أنت</span>
-            <div class="choice-display" id="player-choice-display" aria-label="لم تختر بعد">?</div>
+            <div class="choice-display" id="player-choice-display" data-state="empty" aria-label="لم تختر بعد">?</div>
             <span class="fighter-name" data-i18n="arena.player">اللاعب</span>
           </div>
-          <div class="versus" aria-hidden="true"><span data-i18n="arena.vs">ضد</span></div>
+          <div class="arena-center">
+            <div class="scoreboard live-scoreboard" aria-label="النتيجة الحالية" data-i18n-aria-label="score.liveAria">
+              <div class="score-side player-score-side">
+                <span class="score-caption" data-i18n="score.you">أنت</span>
+                <strong id="player-score">0</strong>
+              </div>
+              <span class="score-divider">:</span>
+              <div class="score-side ai-score-side">
+                <span class="score-caption" data-i18n="score.ai">AI</span>
+                <strong id="ai-score">0</strong>
+              </div>
+            </div>
+            <div class="versus" aria-hidden="true"><span data-i18n="arena.vs">ضد</span></div>
+          </div>
           <div class="fighter fighter-ai">
             <span class="fighter-label" data-i18n="score.ai">AI</span>
-            <div class="choice-display" id="ai-choice-display" aria-label="لم يختر الذكاء الاصطناعي بعد">?</div>
+            <div class="choice-display" id="ai-choice-display" data-state="empty" aria-label="لم يختر الذكاء الاصطناعي بعد">?</div>
             <span class="fighter-name" id="ai-name">الذكاء الاصطناعي</span>
           </div>
         </div>
@@ -118,15 +119,12 @@
         <div class="choice-buttons" role="group" aria-label="اختر حجر أو ورقة أو مقص" data-i18n-aria-label="game.choicesAria">
           <button class="choice-button rock-button" data-choice="rock" type="button" aria-label="اختر حجر" data-i18n-aria-label="game.chooseRock">
             <span class="choice-emoji" data-icon="rock" aria-hidden="true"></span>
-            <span class="choice-name" data-i18n="choice.rock">حجر</span>
           </button>
           <button class="choice-button paper-button" data-choice="paper" type="button" aria-label="اختر ورقة" data-i18n-aria-label="game.choosePaper">
             <span class="choice-emoji" data-icon="paper" aria-hidden="true"></span>
-            <span class="choice-name" data-i18n="choice.paper">ورقة</span>
           </button>
           <button class="choice-button scissors-button" data-choice="scissors" type="button" aria-label="اختر مقص" data-i18n-aria-label="game.chooseScissors">
             <span class="choice-emoji" data-icon="scissors" aria-hidden="true"></span>
-            <span class="choice-name" data-i18n="choice.scissors">مقص</span>
           </button>
         </div>
 

@@ -288,26 +288,48 @@ h1 { margin: 0; font: 700 clamp(1.9375rem, 5vw, 3.25rem)/1.08 var(--font-display
 .history-link [data-icon] { font-size: .875rem; }
 .history-count { min-width: 1.375rem; padding: 1px .4375rem; border-radius: 62.4375rem; background: rgba(139, 92, 246, .25); font: 700 .625rem var(--font-display); text-align: center; }
 
-.game-screen { justify-content: space-evenly; padding-top: .75rem; }
+/* --fighter is the side of the two hand boxes, --choice-h the height of the three buttons. Everything inside scales from them. */
+.game-screen { --fighter: clamp(6.25rem, 36vw, 9.375rem); --choice-h: 5.5rem; justify-content: space-evenly; padding-top: .75rem; }
 .game-screen[hidden], .home-screen[hidden] { display: none !important; }
-.live-scoreboard { margin-bottom: 1.25rem; }
-.arena { display: grid; grid-template-columns: 1fr 5rem 1fr; align-items: center; gap: .75rem; width: min(100%, max(38.125rem, 54vw)); margin: 0 auto 1.3125rem; }
-.fighter { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: .5rem; }
-.fighter-label { color: var(--orange-light); font-size: .625rem; font-weight: 800; letter-spacing: .1562rem; }
+/* Phones: the score sits above the two hands. Wide screens move it between them (see "Big game screens" below). */
+.arena {
+  display: grid;
+  grid-template-columns: 1fr 5rem 1fr;
+  grid-template-areas: "score score score" "player vs ai";
+  align-items: stretch;
+  gap: .75rem;
+  width: min(100%, max(38.125rem, 54vw));
+  margin: 0 auto 1.3125rem;
+}
+.arena-center { display: contents; }
+.live-scoreboard { grid-area: score; justify-self: center; margin-bottom: 1.25rem; }
+.fighter-player { grid-area: player; }
+.versus { grid-area: vs; }
+.fighter-ai { grid-area: ai; }
+.fighter { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-start; gap: .5rem; }
+.fighter-label { color: var(--orange-light); font-size: .625rem; font-weight: 800; letter-spacing: .1562rem; line-height: 1.5; } /* a fixed line height keeps both hand boxes level (Arabic and Latin text differ otherwise) */
 .fighter-ai .fighter-label { color: var(--purple-light); }
 .choice-display {
   display: grid;
-  width: clamp(6rem, min(18vw, 17vh), 9.375rem);
+  width: var(--fighter);
   aspect-ratio: 1;
   place-items: center;
   border: 2px dashed rgba(139, 92, 246, .25);
-  border-radius: 1.375rem;
+  border-radius: calc(var(--fighter) * .16);
   background: linear-gradient(145deg, rgba(30, 24, 56, .9), rgba(42, 34, 80, .64));
   color: #655984;
-  font: 600 clamp(3.0625rem, 8vw, 4.75rem) var(--font-body);
+  font: 600 calc(var(--fighter) * .5) var(--font-body); /* the hand (an icon, 1em wide) fills half of the box */
   box-shadow: inset 0 0 1.875rem rgba(0, 0, 0, .11);
+  transition: border-color .25s ease, box-shadow .25s ease, opacity .25s ease;
 }
 .fighter-player .choice-display { border-color: rgba(249, 115, 22, .38); }
+/* Once a hand is shown the dashed "empty slot" turns into a solid frame, tinted by who won the round. */
+.choice-display[data-state="filled"] { border-style: solid; color: var(--text); }
+.fighter-player .choice-display[data-state="filled"] { border-color: rgba(249, 115, 22, .7); }
+.fighter-ai .choice-display[data-state="filled"] { border-color: rgba(139, 92, 246, .75); }
+.fighter .choice-display[data-result="win"] { border-color: var(--win); box-shadow: 0 0 0 1px rgba(34, 197, 94, .35), 0 0 2.25rem rgba(34, 197, 94, .3), inset 0 0 1.875rem rgba(34, 197, 94, .1); }
+.fighter .choice-display[data-result="lose"] { border-color: rgba(244, 63, 94, .55); opacity: .72; }
+.fighter .choice-display[data-result="tie"] { border-color: var(--tie); box-shadow: 0 0 1.75rem rgba(251, 191, 36, .2), inset 0 0 1.875rem rgba(251, 191, 36, .08); }
 .fighter-name { color: #74678f; font-size: .5rem; font-weight: 800; letter-spacing: .125rem; }
 .versus { display: grid; place-items: center; color: var(--purple-light); font: 700 1.6875rem var(--font-display); text-shadow: 0 0 1.25rem rgba(139, 92, 246, .3); }
 .versus::before, .versus::after { width: 1.875rem; height: 1px; content: ""; background: rgba(196, 181, 253, .22); }
@@ -316,16 +338,15 @@ h1 { margin: 0; font: 700 clamp(1.9375rem, 5vw, 3.25rem)/1.08 var(--font-display
 @keyframes pop-in { 0% { transform: scale(.88); opacity: .45; } 70% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1); } }
 
 .choose-heading { margin-bottom: .875rem; }
-.choice-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.875rem, 1.2vw, 1.5rem); width: min(100%, max(37.5rem, 52vw)); margin: 0 auto; }
+.choice-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.875rem, 1.6vw, 2rem); width: min(100%, max(37.5rem, 56vw)); margin: 0 auto; }
 .choice-button {
   display: flex;
-  min-height: clamp(4.75rem, 11.5vh, 6.375rem);
-  flex-direction: column;
+  min-height: var(--choice-h);
   align-items: center;
   justify-content: center;
-  gap: .3125rem;
   border: 1px solid rgba(255, 255, 255, .13);
-  border-radius: 1rem;
+  border-radius: clamp(.75rem, calc(var(--choice-h) * .16), 1.75rem);
+  box-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, .18);
   cursor: pointer;
   transition: transform .16s ease, filter .16s ease, box-shadow .16s ease, opacity .16s ease;
 }
@@ -335,8 +356,7 @@ h1 { margin: 0; font: 700 clamp(1.9375rem, 5vw, 3.25rem)/1.08 var(--font-display
 .rock-button { background: linear-gradient(145deg, #8951e9, #5924bd); }
 .paper-button { background: linear-gradient(145deg, #1cb7f1, #0876b6); }
 .scissors-button { background: linear-gradient(145deg, #20c78f, #087d60); }
-.choice-emoji { font-size: 2.1875rem; line-height: 1.1; }
-.choice-name { text-transform: uppercase; color: rgba(255, 255, 255, .9); font-size: .5625rem; font-weight: 800; letter-spacing: .1062rem; }
+.choice-emoji { font-size: calc(var(--choice-h) * .52); line-height: 1; } /* the buttons show only the hand */
 
 .progress-section { width: min(100%, max(37.5rem, 52vw)); margin: 1.4375rem auto 0; }
 .progress-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; color: var(--muted); font-size: .5625rem; font-weight: 800; letter-spacing: .075rem; }
@@ -490,14 +510,10 @@ h1 { margin: 0; font: 700 clamp(1.9375rem, 5vw, 3.25rem)/1.08 var(--font-display
   .match-row { gap: .625rem; padding: .5625rem .6875rem; }
   .live-scoreboard { margin-bottom: 1rem; }
   .arena { grid-template-columns: 1fr 2.9375rem 1fr; gap: .3125rem; margin-bottom: 1.125rem; }
-  .choice-display { width: clamp(6.25rem, 31vw, 8.4375rem); border-radius: 1.0625rem; }
   .versus { font-size: 1.1875rem; }
   .versus::before, .versus::after { width: 1.25rem; }
   .fighter-name { font-size: .4375rem; }
   .choice-buttons { gap: .5rem; }
-  .choice-button { min-height: 5.3125rem; border-radius: .75rem; }
-  .choice-emoji { font-size: 1.875rem; }
-  .choice-name { font-size: .5rem; letter-spacing: .0625rem; }
   .progress-section { margin-top: 1.1875rem; }
   .control-bar { gap: .375rem; margin-top: 1rem; }
   .control-button { padding: .4375rem .5625rem; font-size: .5625rem; }
@@ -536,7 +552,7 @@ html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after { letter-
 html[lang="ar"] h1 { line-height: 1.3; }
 html[lang="ar"] .result-banner { font-size: .8125rem; }
 html[lang="ar"] .mode-card-description { font-size: .8125rem; }
-html[lang="ar"] :is(.topbar-meta, .eyebrow, .choose-heading, .mode-card-action, .fighter-label, .choice-name, .control-button, .history-subheading, .history-summary) { font-size: .75rem; }
+html[lang="ar"] :is(.topbar-meta, .eyebrow, .choose-heading, .mode-card-action, .fighter-label, .control-button, .history-subheading, .history-summary) { font-size: .75rem; }
 html[lang="ar"] :is(.score-caption, .fighter-name, .progress-meta, .dialog-kicker, .preset-button span, .custom-setting label, .setting-label, .input-hint, .stat-label, .match-date, .move-meta, .match-badge, .history-note) { font-size: .6875rem; }
 html[lang="ar"] .footer-message { font-size: .875rem; }
 
@@ -556,6 +572,20 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
   .home-links { margin-top: clamp(1.25rem, 3vh, 2.25rem); }
 }
 
+/* ---------- Big game screens: the score sits between the two hands, and hands and buttons grow with the screen ---------- */
+@media (min-width: 641px) and (min-height: 521px) {
+  .game-screen { --fighter: clamp(6.5rem, min(19vw, 25vh), 15rem); --choice-h: clamp(5rem, 14vh, 11rem); }
+  .arena { grid-template-columns: 1fr auto 1fr; grid-template-areas: "player center ai"; gap: clamp(.75rem, 2vw, 2.5rem); width: min(100%, max(40rem, 64vw)); }
+  .arena-center { display: flex; grid-area: center; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; }
+  .arena-center .scoreboard { width: auto; min-height: 0; margin: 0; padding: .75rem 1.5rem; gap: 1.25rem; }
+  .arena-center .score-side strong { font-size: clamp(1.8125rem, 4.6vh, 3.25rem); }
+  .fighter { gap: clamp(.25rem, 1vh, .625rem); }
+  .fighter-label { font-size: clamp(.625rem, 1.5vh, 1rem); }
+  .fighter-name { font-size: clamp(.5rem, 1.3vh, .875rem); }
+  html[lang="ar"] .fighter-label { font-size: clamp(.75rem, 1.7vh, 1.1rem); }
+  html[lang="ar"] .fighter-name { font-size: clamp(.6875rem, 1.5vh, 1rem); }
+}
+
 /* ---------- Short screens (laptops, small windows): the same game, with tighter spacing so it still fits ---------- */
 @media (max-height: 800px) and (min-width: 641px), (max-width: 640px) and (max-height: 740px) {
   :root { --page-pad-top: .5rem; --page-pad-bottom: .25rem; }
@@ -567,10 +597,7 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
   .score-side strong { font-size: 1.5rem; }
   .arena { margin-bottom: .625rem; }
   .fighter { gap: .25rem; }
-  .choice-display { width: clamp(4.75rem, 14.5vh, 9.375rem); }
   .choose-heading { margin-bottom: .5rem; }
-  .choice-button { min-height: clamp(4.125rem, 10.5vh, 6.375rem); gap: .125rem; }
-  .choice-emoji { font-size: 1.875rem; }
   .progress-section { margin-top: .75rem; }
   .control-bar { margin-top: .625rem; }
   .history-screen { padding-top: .5rem; }
@@ -583,6 +610,14 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
   .history-actions { margin-top: .625rem; }
   .footer-note { padding-top: .375rem; }
 }
+@media (max-height: 800px) and (min-width: 641px) and (min-height: 521px) {
+  .game-screen { --fighter: clamp(5rem, 25vh, 15rem); --choice-h: clamp(4rem, 12vh, 7rem); }
+  .arena-center .scoreboard { padding-block: .5rem; }
+  .arena-center .score-side strong { font-size: clamp(1.5rem, 4.2vh, 2.5rem); }
+}
+@media (max-width: 640px) and (max-height: 740px) {
+  .game-screen { --fighter: clamp(4.75rem, 15vh, 9rem); --choice-h: clamp(4rem, 10vh, 5.5rem); }
+}
 @media (max-height: 800px) and (min-width: 641px) {
   .footer-note { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 .875rem; }
   .footer-signature { margin: 0; }
@@ -591,13 +626,14 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
 /* ---------- Landscape phones: too short for one column, so the game uses two ---------- */
 @media (max-height: 520px) and (min-width: 641px) {
   .hero-copy { display: none; } /* the title belongs to the menu, and the menu has to fit too */
-  .mode-card { min-height: 6.75rem; padding-block: .625rem .5rem; }
-  .mode-icon { margin-bottom: .375rem; }
-  .home-links { margin-top: .5rem; }
+  .home-screen { padding-top: .5rem; }
+  .mode-card { min-height: 5.75rem; padding-block: .375rem .4375rem; }
+  .mode-icon { margin-bottom: .25rem; }
+  .home-links { margin-top: .25rem; }
   .game-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-content: center; column-gap: clamp(1rem, 3vw, 2rem); padding-top: .25rem; }
-  .live-scoreboard { grid-column: 1; grid-row: 1; margin-bottom: .5rem; }
-  .arena { grid-column: 1; grid-row: 2 / span 3; align-self: center; width: 100%; margin: 0; }
-  .choice-display { width: clamp(4.25rem, 24vh, 6.25rem); }
+  .game-screen { --fighter: clamp(4rem, 20vh, 6.25rem); --choice-h: clamp(3.5rem, 15vh, 4.5rem); }
+  .live-scoreboard { margin-bottom: .375rem; }
+  .arena { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 100%; margin: 0; }
   .choose-heading { grid-column: 2; grid-row: 1; align-self: end; margin-bottom: .5rem; }
   .choice-buttons { grid-column: 2; grid-row: 2; width: 100%; }
   .progress-section { grid-column: 2; grid-row: 3; width: 100%; margin-top: .75rem; }

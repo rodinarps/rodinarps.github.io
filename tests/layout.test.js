@@ -69,3 +69,30 @@ describe("short screens and landscape phones", () => {
     expect(rules.slice(start, start + 1500)).toMatch(/\.game-screen\s*\{[^}]*grid-template-columns/);
   });
 });
+
+describe("the two hand boxes and the three buttons", () => {
+  it("are sized from two variables, so the hand and the corners scale with the box", () => {
+    expect(declarations(".game-screen")).toMatch(/--fighter:/);
+    expect(declarations(".game-screen")).toMatch(/--choice-h:/);
+    expect(declarations(".choice-display")).toMatch(/width:\s*var\(--fighter\)/);
+    expect(declarations(".choice-button")).toMatch(/min-height:\s*var\(--choice-h\)/);
+  });
+
+  it("are big on big screens: at least a quarter of the height, with room to grow", () => {
+    const start = rules.indexOf("@media (min-width: 641px) and (min-height: 521px)");
+    const bigScreens = rules.slice(start, rules.indexOf("@media", start + 10)); // only this block (comments are already removed), not the ones after it
+    expect(bigScreens.length).toBeGreaterThan(200);
+    expect(bigScreens).toMatch(/--fighter:\s*clamp\([^;]*25vh/);
+    expect(bigScreens).toMatch(/--choice-h:\s*clamp\([^;]*14vh/);
+  });
+
+  it("show a solid frame once a hand is played, tinted by the result of the round", () => {
+    expect(rules).toMatch(/\.choice-display\[data-state="filled"\]\s*\{[^}]*border-style:\s*solid/);
+    for (const result of ["win", "lose", "tie"])
+      expect(rules, result).toContain(`.choice-display[data-result="${result}"]`);
+  });
+
+  it("have labels of the same height, so the two boxes are level in Arabic and in English", () => {
+    expect(declarations(".fighter-label")).toMatch(/line-height:\s*1\.5/);
+  });
+});

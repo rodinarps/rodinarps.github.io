@@ -116,7 +116,7 @@ export class App {
     const outcome = match?.playRound(choice);
     if (!match || !outcome) return;
 
-    this.view.showChoices(outcome.playerChoice, outcome.aiChoice);
+    this.view.showChoices(outcome.playerChoice, outcome.aiChoice, outcome.result);
     this.view.renderScores(match.playerScore, match.aiScore);
     this.showBanner({ kind: "round", outcome });
     this.view.renderProgress(match);

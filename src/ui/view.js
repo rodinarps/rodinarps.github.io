@@ -113,15 +113,19 @@ export class GameView {
 
   resetChoices() {
     this.shown = { player: null, ai: null };
-    this.playerChoice.textContent = "?";
-    this.aiChoice.textContent = "?";
+    for (const element of [this.playerChoice, this.aiChoice]) {
+      element.textContent = "?";
+      element.dataset.state = "empty";
+      delete element.dataset.result;
+    }
     this.relabelChoices();
   }
 
-  showChoices(player, ai) {
+  /** `result` is the round as the player sees it ("win", "tie" or "lose"); the AI's hand gets the opposite. */
+  showChoices(player, ai, result) {
     this.shown = { player, ai };
-    this.animateChoice(this.playerChoice, player);
-    this.animateChoice(this.aiChoice, ai);
+    this.animateChoice(this.playerChoice, player, result);
+    this.animateChoice(this.aiChoice, ai, OPPOSITE_RESULT[result]);
     this.relabelChoices();
   }
 
@@ -214,14 +218,18 @@ export class GameView {
     this.aiChoice.setAttribute("aria-label", ai ? t(`choice.${ai}`) : t("arena.aiNone"));
   }
 
-  animateChoice(element, choice) {
+  animateChoice(element, choice, result) {
     element.replaceChildren(createIcon(choice));
+    element.dataset.state = "filled";
+    if (result) element.dataset.result = result;
     element.classList.remove("animate");
     // Force a reflow so identical consecutive choices replay the animation.
     void element.offsetWidth;
     element.classList.add("animate");
   }
 }
+
+const OPPOSITE_RESULT = { win: "lose", lose: "win", tie: "tie" };
 
 function scoreColor(own, other, leadingColor) {
   if (own > other) return leadingColor;

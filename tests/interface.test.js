@@ -50,3 +50,38 @@ describe("footer", () => {
     expect(Object.values(en).join("\n")).not.toContain("BUILT FOR THE LOVE OF THE GAME");
   });
 });
+
+describe("hand choices", () => {
+  const buttons = indexHtml.slice(
+    indexHtml.indexOf('class="choice-buttons"'),
+    indexHtml.indexOf('class="progress-section"'),
+  );
+
+  it("show only the hand: no Rock / Paper / Scissors words under the icons", () => {
+    expect(buttons).not.toContain("choice-name");
+    for (const word of ["حجر", "ورقة", "مقص"]) expect(buttons, word).not.toContain(`>${word}<`);
+    expect(mainCss).not.toContain("choice-name");
+  });
+
+  it("are still named for screen readers", () => {
+    for (const key of ["game.chooseRock", "game.choosePaper", "game.chooseScissors"]) {
+      expect(buttons, key).toContain(`data-i18n-aria-label="${key}"`);
+    }
+  });
+});
+
+describe("arena", () => {
+  const arena = indexHtml.slice(indexHtml.indexOf('class="arena"'), indexHtml.indexOf('class="choose-heading"'));
+
+  it("keeps the score between the two hands (and above them on phones), with both scores still addressable", () => {
+    expect(arena).toContain('class="arena-center"');
+    expect(arena.indexOf('class="fighter fighter-player"')).toBeLessThan(arena.indexOf('class="arena-center"'));
+    expect(arena.indexOf('class="arena-center"')).toBeLessThan(arena.indexOf('class="fighter fighter-ai"'));
+    for (const id of ["player-score", "ai-score"]) expect(arena, id).toContain(`id="${id}"`);
+    expect(arena).toContain("live-scoreboard");
+  });
+
+  it("starts both hand boxes empty", () => {
+    expect(arena.match(/data-state="empty"/g)).toHaveLength(2);
+  });
+});
