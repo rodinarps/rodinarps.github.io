@@ -229,7 +229,7 @@ h1 { margin: 0; font: 700 clamp(1.9375rem, 5vw, 3.25rem)/1.08 var(--font-display
 }
 .choose-line { height: 1px; width: min(11vw, 4.625rem); background: linear-gradient(90deg, transparent, rgba(169, 155, 201, .35)); }
 .choose-line:last-child { transform: rotate(180deg); }
-.mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5625rem, 1.6vw, 1.5rem); width: min(100%, max(56.25rem, 62vw)); margin: 0 auto; }
+.mode-grid { display: grid; flex: 1 1 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5625rem, 1.6vw, 1.5rem); width: min(100%, max(56.25rem, 62vw)); margin: 0 auto; } /* grows to take the height that is left, so the cards fill the card */
 .mode-card {
   position: relative;
   display: flex;
@@ -556,8 +556,8 @@ html[lang="ar"] :is(.topbar-meta, .eyebrow, .choose-heading, .mode-card-action, 
 html[lang="ar"] :is(.score-caption, .fighter-name, .progress-meta, .dialog-kicker, .preset-button span, .custom-setting label, .setting-label, .input-hint, .stat-label, .match-date, .move-meta, .match-badge, .history-note) { font-size: .6875rem; }
 html[lang="ar"] .footer-message { font-size: .875rem; }
 
-/* ---------- Big screens: the menu has room to spare, so its cards, icons and text grow with the screen ---------- */
-@media (min-width: 900px) {
+/* ---------- Tablets and bigger: the menu has room to spare, so its cards, icons and text grow with the screen ---------- */
+@media (min-width: 641px) {
   .mode-grid { width: min(100%, max(56.25rem, 76vw)); }
   .mode-card { min-height: clamp(11.125rem, 32vh, 21rem); padding: clamp(1.25rem, 3vh, 2.25rem) clamp(1.3125rem, 2.2vw, 2.25rem) clamp(1.0625rem, 2.4vh, 1.75rem); }
   .mode-icon { width: clamp(2.5625rem, 6.4vh, 4.75rem); height: clamp(2.5625rem, 6.4vh, 4.75rem); margin-bottom: clamp(.8125rem, 2vh, 1.5rem); border-radius: clamp(.75rem, 1.6vh, 1.25rem); font-size: clamp(1.625rem, 4vh, 3rem); }
@@ -570,6 +570,11 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
   .history-link { min-height: clamp(2.25rem, 4.6vh, 3.4rem); padding-inline: clamp(.9375rem, 1.6vh, 1.5rem); font-size: clamp(.6875rem, 1.5vh, 1.15rem); }
   .history-link [data-icon] { font-size: clamp(.875rem, 1.9vh, 1.4rem); }
   .home-links { margin-top: clamp(1.25rem, 3vh, 2.25rem); }
+}
+
+/* Three cards in a row: they grow with the height, but never into tall narrow tiles. */
+@media (min-width: 761px) and (orientation: landscape), (min-width: 1101px) {
+  .mode-grid { max-height: clamp(14rem, 36vw, 32rem); }
 }
 
 /* ---------- Big game screens: the score sits between the two hands, and hands and buttons grow with the screen ---------- */
@@ -663,16 +668,18 @@ body[data-screen="game"] .hero-copy, body[data-screen="history"] .hero-copy { di
 .input-hint.error { color: #ff8ea1; font-weight: 700; }
 .dialog-button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 
-/* Below this width the three mode cards no longer fit in a row: two on top, free play as a wide row underneath. */
-@media (max-width: 760px) {
+/* Below this width (or on a tablet held upright) three cards in a row are too narrow: two on top, free play as a wide row underneath. */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mode-free {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
     grid-template-areas: "icon title action" "icon description action";
     column-gap: .75rem;
     align-items: center;
+    align-content: center; /* when the card is stretched, title and description stay together in the middle */
     min-height: 0;
   }
   .mode-free .mode-icon { grid-area: icon; margin-bottom: 0; }

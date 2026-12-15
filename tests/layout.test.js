@@ -96,3 +96,22 @@ describe("the two hand boxes and the three buttons", () => {
     expect(declarations(".fighter-label")).toMatch(/line-height:\s*1\.5/);
   });
 });
+
+describe("the menu fills the card", () => {
+  it("lets the mode cards grow into the height that is left, so there is no empty gap above or below them", () => {
+    expect(declarations(".mode-grid")).toMatch(/flex:\s*1 1 auto/);
+  });
+
+  it("keeps the title and description of the wide free-play card together when it is stretched", () => {
+    const start = rules.indexOf("@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait)");
+    expect(start).toBeGreaterThan(-1);
+    expect(rules.slice(start, start + 900)).toMatch(/\.mode-free\s*\{[^}]*align-content:\s*center/);
+  });
+
+  it("uses two columns on tablets held upright, and caps the card height when three sit in a row", () => {
+    expect(rules).toMatch(/@media \(max-width: 760px\), \(max-width: 1100px\) and \(orientation: portrait\)/);
+    expect(rules).toMatch(
+      /@media \(min-width: 761px\) and \(orientation: landscape\), \(min-width: 1101px\)\s*\{\s*\.mode-grid\s*\{[^}]*max-height/,
+    );
+  });
+});
