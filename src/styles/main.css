@@ -497,11 +497,15 @@ h1 { margin: 0; font: 700 clamp(1.9375rem, 5vw, 3.25rem)/1.08 var(--font-display
   .home-screen { padding-top: 1.0625rem; }
   .scoreboard { min-height: 4.1875rem; gap: 1.5625rem; margin-bottom: 1.375rem; }
   .mode-grid { gap: .5625rem; }
-  .mode-card { min-height: 10.1875rem; padding: .875rem .75rem .8125rem; }
-  .mode-icon { width: 2.1875rem; height: 2.1875rem; margin-bottom: .625rem; font-size: 1.375rem; }
-  .mode-card-title { font-size: .875rem; }
-  .mode-card-description { font-size: .5625rem; line-height: 1.45; }
-  .mode-card-action { padding-top: .75rem; font-size: .4375rem; letter-spacing: .0563rem; }
+  /* The cards stretch to fill the screen, so what is inside them (icon, title, description, action) grows with the width of the phone. */
+  .mode-card { min-height: 10.1875rem; padding: clamp(.875rem, 4vw, 1.25rem) clamp(.75rem, 3.6vw, 1.125rem) clamp(.8125rem, 3.4vw, 1.125rem); }
+  .mode-icon { width: clamp(2.5rem, 12.5vw, 3.75rem); height: clamp(2.5rem, 12.5vw, 3.75rem); margin-bottom: clamp(.625rem, 3vw, 1rem); border-radius: clamp(.75rem, 3.2vw, 1rem); font-size: clamp(1.5rem, 7vw, 2.25rem); }
+  .mode-card-title { font-size: clamp(.9375rem, 5vw, 1.4rem); }
+  .mode-card-description { margin-top: clamp(.3125rem, 1.4vw, .5rem); font-size: clamp(.6875rem, 3.2vw, 1rem); line-height: 1.5; }
+  .mode-card-action { padding-top: .75rem; font-size: clamp(.5rem, 2.4vw, .75rem); letter-spacing: .0563rem; }
+  .mode-card-action [data-icon] { font-size: clamp(.9375rem, 4.2vw, 1.375rem); }
+  .history-link { min-height: 2.5rem; font-size: clamp(.75rem, 3.6vw, 1rem); }
+  .history-link [data-icon] { font-size: clamp(.875rem, 4vw, 1.25rem); }
   .game-screen { padding-top: 1rem; }
   .history-screen { padding-top: 1rem; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
@@ -525,8 +529,6 @@ h1 { margin: 0; font: 700 clamp(1.9375rem, 5vw, 3.25rem)/1.08 var(--font-display
   h1 { font-size: 1.8125rem; }
   .choose-heading { gap: .4375rem; font-size: .5rem; letter-spacing: .0875rem; }
   .choose-line { width: 1.375rem; }
-  .mode-card-title { font-size: .8125rem; }
-  .mode-card-description { font-size: .5rem; }
   .control-button { padding: .4375rem .4375rem; }
   .settings-dialog form { padding: 1.3125rem 1.0625rem; }
   .preset-grid { gap: .3125rem; }
@@ -553,6 +555,10 @@ html[lang="ar"] h1 { line-height: 1.3; }
 html[lang="ar"] .result-banner { font-size: .8125rem; }
 html[lang="ar"] .mode-card-description { font-size: .8125rem; }
 html[lang="ar"] :is(.topbar-meta, .eyebrow, .choose-heading, .mode-card-action, .fighter-label, .control-button, .history-subheading, .history-summary) { font-size: .75rem; }
+@media (max-width: 640px) {
+  html[lang="ar"] .mode-card-description { font-size: clamp(.8125rem, 3.7vw, 1.125rem); }
+  html[lang="ar"] .mode-card-action { font-size: clamp(.75rem, 3.5vw, 1rem); }
+}
 html[lang="ar"] :is(.score-caption, .fighter-name, .progress-meta, .dialog-kicker, .preset-button span, .custom-setting label, .setting-label, .input-hint, .stat-label, .match-date, .move-meta, .match-badge, .history-note) { font-size: .6875rem; }
 html[lang="ar"] .footer-message { font-size: .875rem; }
 
@@ -622,6 +628,14 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
 }
 @media (max-width: 640px) and (max-height: 740px) {
   .game-screen { --fighter: clamp(4.75rem, 15vh, 9rem); --choice-h: clamp(4rem, 10vh, 5.5rem); }
+  /* Short phones: the menu cards keep their proportions but give up some size, so the menu still fits. */
+  .mode-card { min-height: 8rem; padding-block: .75rem; }
+  .mode-icon { width: clamp(2.25rem, 10.5vw, 3rem); height: clamp(2.25rem, 10.5vw, 3rem); margin-bottom: .5rem; font-size: clamp(1.375rem, 6vw, 1.75rem); }
+  .mode-card-title { font-size: clamp(.875rem, 4.4vw, 1.2rem); }
+  .mode-card-description { margin-top: .25rem; font-size: clamp(.625rem, 2.9vw, .875rem); }
+  html[lang="ar"] .mode-card-description { font-size: clamp(.75rem, 3.3vw, 1rem); }
+  .mode-card-action { padding-top: .5rem; }
+  .home-links { margin-top: .75rem; }
 }
 @media (max-height: 800px) and (min-width: 641px) {
   .footer-note { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 .875rem; }

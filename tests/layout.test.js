@@ -115,3 +115,31 @@ describe("the menu fills the card", () => {
     );
   });
 });
+
+describe("what is inside the menu cards grows with the card", () => {
+  const phone = rules.slice(rules.indexOf("@media (max-width: 640px) {"), rules.indexOf("@media (max-width: 380px)"));
+
+  it("on phones, icon, title, description and action are sized from the width of the screen", () => {
+    for (const selector of [".mode-icon", ".mode-card-title", ".mode-card-description", ".mode-card-action"]) {
+      const rule = phone.match(new RegExp(`${selector.replace(".", "\\.")}\\s*\\{([^}]*)\\}`));
+      expect(rule, selector).not.toBeNull();
+      expect(rule[1], selector).toMatch(/clamp\([^)]*vw/);
+    }
+  });
+
+  it("the narrowest-phone block does not shrink the card text a second time", () => {
+    const narrow = rules.slice(
+      rules.indexOf("@media (max-width: 380px)"),
+      rules.indexOf("@media (prefers-reduced-motion"),
+    );
+    expect(narrow).not.toContain(".mode-card-title");
+    expect(narrow).not.toContain(".mode-card-description");
+  });
+
+  it("the Arabic phone sizes come after the general Arabic sizes, otherwise those would win", () => {
+    const general = rules.indexOf('html[lang="ar"] .mode-card-description { font-size: .8125rem; }');
+    const phoneArabic = rules.indexOf('html[lang="ar"] .mode-card-description { font-size: clamp(');
+    expect(general).toBeGreaterThan(-1);
+    expect(phoneArabic).toBeGreaterThan(general);
+  });
+});
