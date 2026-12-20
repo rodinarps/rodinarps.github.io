@@ -114,6 +114,41 @@ describe("what the files sound like", () => {
     expect(Math.abs(second - first) / first).toBeLessThan(0.02);
   });
 
+  describe("the X-O sounds", () => {
+    const xo = (cue) => files.get(`xo-${cue}.wav`);
+
+    it("knock lower for X than for O", () => {
+      expect(strongestNote(xo("x"), 0.005, 0.07)).toBeLessThan(strongestNote(xo("o"), 0.005, 0.07));
+    });
+
+    it("rise when you win (G4 then D5)", () => {
+      const first = strongestNote(xo("win"), 0.01, 0.08);
+      const third = strongestNote(xo("win"), 0.19, 0.26);
+      expect(first).toBeGreaterThan(380);
+      expect(first).toBeLessThan(405);
+      expect(third).toBeGreaterThan(first * 1.4);
+    });
+
+    it("fall when you lose (B4 then E4)", () => {
+      const first = strongestNote(xo("lose"), 0.01, 0.2);
+      const last = strongestNote(xo("lose"), 0.48, 0.64);
+      expect(first).toBeGreaterThan(480);
+      expect(last).toBeLessThan(first * 0.8);
+    });
+
+    it("stay on the same note for a draw", () => {
+      const first = strongestNote(xo("draw"), 0.01, 0.13);
+      const second = strongestNote(xo("draw"), 0.2, 0.32);
+      expect(Math.abs(second - first) / first).toBeLessThan(0.02);
+    });
+
+    it("do not sound like the rock-paper-scissors family: the keys differ (G and E against C)", () => {
+      const rps = strongestNote(files.get("round-win.wav"), 0.01, 0.07); // C5
+      const xoFirst = strongestNote(xo("win"), 0.01, 0.08); // G4
+      expect(Math.abs(xoFirst - rps) / rps).toBeGreaterThan(0.2);
+    });
+  });
+
   it("ticks higher and higher: the countdown is the same file played faster, so it needs no extra files", () => {
     // One semitone is a frequency ratio of 2^(1/12); the player gets it from playbackRate = 2^(cents/1200).
     expect(2 ** (COUNTDOWN_SEMITONES / 12)).toBeCloseTo(2 ** (400 / 1200), 10);

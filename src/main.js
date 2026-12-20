@@ -11,6 +11,7 @@ import { blockSelection } from "./ui/noSelection.js";
 import { SettingsDialog } from "./ui/settingsDialog.js";
 import { bindTapSounds, SoundPlayer } from "./ui/sound.js";
 import { SoundToggle } from "./ui/soundToggle.js";
+import { XoScreen } from "./ui/xoScreen.js";
 import { GameView } from "./ui/view.js";
 
 const storage = getBrowserStorage();
@@ -36,6 +37,7 @@ new App(
   preferences,
   sound,
   new SoundToggle(),
+  new XoScreen({ sound }),
 ).start();
 
 // The page is translated and drawn: show it (see public/early-language.js).

@@ -17,6 +17,8 @@ import {
   roundCue,
   soundFileName,
   stepCue,
+  xoEndCues,
+  xoMarkCue,
 } from "../src/core/sounds.js";
 import { finalBanner } from "../src/ui/messages.js";
 
@@ -26,7 +28,7 @@ describe("the sound catalogue", () => {
   it("gives every cue a known level, a group and a length limit", () => {
     for (const [cue, spec] of Object.entries(SOUND_CUES)) {
       expect(Object.hasOwn(SOUND_LEVELS, spec.level), `${cue}: ${spec.level}`).toBe(true);
-      expect(spec.group, cue).toMatch(/^[a-z]+$/);
+      expect(spec.group, cue).toMatch(/^[a-z]+(-[a-z]+)*$/);
       expect(spec.maxMs, cue).toBeGreaterThan(0);
       expect(spec.event.length, cue).toBeGreaterThan(5);
     }
@@ -54,6 +56,9 @@ describe("the sound catalogue", () => {
     expect(chain(["round-win", "match-win"])).toBeLessThan(3);
     expect(chain(["time-up"]) + SEQUENCE_GAP_SECONDS + longestVerdict).toBeLessThan(3);
     expect(chain(["round-lose", "match-lose"])).toBeLessThan(3);
+    // X-O: the last mark, the pencil striking the line, then the verdict.
+    for (const verdict of ["xo-win", "xo-lose"]) expect(chain(["xo-x", "xo-strike", verdict]), verdict).toBeLessThan(3);
+    expect(chain(["xo-o", "xo-draw"])).toBeLessThan(3);
   });
 
   it("knows its cues and names their files", () => {
@@ -123,8 +128,28 @@ describe("which sound belongs to which event", () => {
   });
 });
 
+describe("the sounds of X-O", () => {
+  it("tells X and O apart by ear", () => {
+    expect(xoMarkCue("x")).toBe("xo-x");
+    expect(xoMarkCue("o")).toBe("xo-o");
+  });
+
+  it("strikes the line before the verdict, and strikes nothing in a draw", () => {
+    expect(xoEndCues("win")).toEqual(["xo-strike", "xo-win"]);
+    expect(xoEndCues("lose")).toEqual(["xo-strike", "xo-lose"]);
+    expect(xoEndCues("draw")).toEqual(["xo-draw"]);
+  });
+
+  it("has its own group of cues, none of them shared with the rock-paper-scissors sounds", () => {
+    const own = SOUND_CUE_IDS.filter((cue) => cue.startsWith("xo-"));
+    expect(own).toHaveLength(9);
+    for (const cue of own) expect(SOUND_CUES[cue].group, cue).toMatch(/^xo-/);
+    for (const cue of SOUND_CUE_IDS.filter((id) => !id.startsWith("xo-"))) expect(SOUND_CUES[cue].group, cue).not.toMatch(/^xo-/);
+  });
+});
+
 describe("every cue is used, and the game plays only cues that exist", () => {
-  const app = read("src/app.js");
+  const app = read("src/app.js") + read("src/ui/xoScreen.js");
 
   it("has no cue that nothing plays", () => {
     const quoted = [...app.matchAll(/"([a-z]+(?:-[a-z]+)*)"/g)].map((match) => match[1]).filter(isSoundCue);
@@ -134,6 +159,7 @@ describe("every cue is used, and the game plays only cues that exist", () => {
       ...matchEndCues({ playerScore: 0, aiScore: 0, byClock: true }),
       pauseCue(true), pauseCue(false),
       countdownCue(LOW_TIME_THRESHOLD_SECONDS).cue, countdownCue(1).cue,
+      xoMarkCue("x"), xoMarkCue("o"), ...xoEndCues("win"), ...xoEndCues("lose"), ...xoEndCues("draw"),
     ];
 
     const used = new Set([...quoted, ...fromRules]);

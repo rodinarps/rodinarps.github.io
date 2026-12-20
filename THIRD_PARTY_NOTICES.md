@@ -9,6 +9,7 @@ The full license texts are in [`licenses/`](licenses/) and are published with th
 | **DM Sans** font (variable, latin subset) | `src/assets/fonts/` | The DM Sans Project Authors | SIL Open Font License 1.1 |
 | **Space Grotesk** font (variable, latin subset) | `src/assets/fonts/` | The Space Grotesk Project Authors | SIL Open Font License 1.1 |
 | **Cairo** font (variable, Arabic subset) | `src/assets/fonts/` | The Cairo Project Authors | SIL Open Font License 1.1 |
+| **Lemonada** font (variable, Arabic and Latin subsets), used only on the X-O screen | `src/assets/fonts/` | The Lemonada Project Authors | SIL Open Font License 1.1 |
 | **Twemoji** graphics (hands, party popper, skull, handshake, trophy, favicon, app icons) | `src/ui/iconSvg.js` (the seven emoji entries), `favicon.svg`, `icons/` | Twitter, Inc. and other contributors | CC BY 4.0 |
 | **Lucide** icons (clock, arrows, pause, play, …) | `src/ui/iconSvg.js` (all the other entries) | Lucide Icons and contributors (some derived from Feather by Cole Bemis) | ISC (Feather-derived icons: MIT) |
 

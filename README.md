@@ -10,6 +10,7 @@ Plain JavaScript and CSS: no framework, no build step, no tracking.
 - **Three game modes:** Time (1–60 minutes), Rounds (1–100) and Free Play.
 - **Four difficulty levels:** Easy, Medium, Hard and Extreme.
 - **Arabic and English**, with a right-to-left layout.
+- **A second game, X-O (tic-tac-toe)**, on its own notebook-style screen with its own look and sounds (see [X-O](#x-o)).
 - **Match history:** totals, win rate, favorite moves, and backup export / import.
 - **Sound effects** for every moment that needs one (see [Sound](#sound)), with a button to turn them off.
 - **Works offline** and installs like an app.
@@ -39,6 +40,21 @@ that beats that guess. The levels differ in how good the guess is.
 | **Medium** | Counters the move you play most. |
 | **Hard** | Also spots sequences and cycles in your moves. |
 | **Extreme** | Combines five methods and follows whichever works best. |
+
+## X-O
+
+A button on the home screen opens X-O, a page of a squared notebook: a pencil-drawn board, a red pen for X and a blue
+pen for O (the marks are drawn stroke by stroke, and the line that strikes a win is drawn too). It has its own look
+and its own sounds, so it does not feel like a copy of the first game.
+
+- **Against the computer** (you are X, the computer is O) at the same four levels as the other game: *Easy* plays any
+  free cell, *Medium* wins or blocks when it can, *Hard* plays perfectly except one move in five, and *Extreme* plays
+  perfectly, so the best you can do is a draw. **Or two players** on the same device.
+- The first move alternates from round to round, and the score of the sitting is kept until you change the opponent.
+- The page covers the rest of the app while it is open (the app behind it is made inert, so keyboard and screen
+  readers stay on the page), `Escape` goes back, and every cell is a labelled button ("Row 1, column 2: X").
+- It follows the language and the sound button, works offline, and needs nothing from outside: its handwriting font
+  (Lemonada) is bundled with its license, like the other fonts.
 
 ## Sound
 
@@ -76,6 +92,13 @@ The rules behind the choices, and the checks that keep them true (`tests/sound-f
 - **One sound per event.** Fast play cuts the previous round sound instead of piling them up, and leaving a match
   silences whatever it was still playing.
 
+X-O has a sound identity of its own, built the same way: wood and plucked strings (a kalimba) instead of mallets and
+bells, and the keys of G and E instead of C. X is two low knocks (two strokes) and O one higher, rounder knock, so they
+are told apart by ear; a win is a rising G major arpeggio, a loss a falling E minor one, a draw the same note twice
+with an open fifth; the winning line is struck by a pencil scribble, a new round is a page turning, and a refused move
+(a taken cell, or the computer's turn) is two dull low knocks. The loudness, length and peak limits above apply to them
+too, and `tests/sound-files.test.js` checks the pitch direction of each result in the files themselves.
+
 The sounds are **original**: `node tools/generate-sounds.js` calculates all of them from scratch (no recordings, no
 samples), so the files in `src/assets/sounds/` can be regenerated, tuned or replaced. To use recorded sounds instead,
 keep the file names (one per cue in `src/core/sounds.js`) and add the new files' licenses to `licenses/` and
@@ -111,8 +134,8 @@ index.html            the page
 sw.js                 offline support
 manifest.webmanifest  makes the game installable
 src/
-  core/               game rules and the sound catalogue (no page code, fully tested)
-  ui/                 everything that touches the page
+  core/               game rules (including xo.js, X-O and its computer opponent) and the sound catalogue; no page code, fully tested
+  ui/                 everything that touches the page (xoScreen.js is the X-O page)
   i18n/               Arabic and English text
   storage/            saved history and preferences
   styles/main.css     all the styling

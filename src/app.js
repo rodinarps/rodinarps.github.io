@@ -34,8 +34,9 @@ export class App {
   preferencesStore;
   sound;
   soundToggle;
+  xo;
 
-  constructor(view, settingsDialog, historyView, history, preferencesStore, preferences, sound, soundToggle) {
+  constructor(view, settingsDialog, historyView, history, preferencesStore, preferences, sound, soundToggle, xo) {
     this.view = view;
     this.settingsDialog = settingsDialog;
     this.historyView = historyView;
@@ -45,6 +46,7 @@ export class App {
     this.difficulty = preferences.difficulty;
     this.sound = sound;
     this.soundToggle = soundToggle;
+    this.xo = xo;
   }
 
   start() {
@@ -59,6 +61,8 @@ export class App {
     });
     this.soundToggle.bind(() => this.toggleSound());
     this.soundToggle.render(this.sound.enabled);
+    this.xo.bind({ onToggleSound: () => this.toggleSound() });
+    this.xo.renderSound(this.sound.enabled);
     this.settingsDialog.onRejectedSubmit = () => this.sound.play("error");
     this.settingsDialog.onStep = (changed) => this.sound.play(stepCue(changed));
     this.historyView.bind({
@@ -80,6 +84,7 @@ export class App {
 
     this.view.setBanner(buildBanner(this.banner));
     this.view.refreshLanguage(this.match);
+    this.xo.refreshLanguage();
     if (this.screen === "history") this.renderHistory();
   }
 
@@ -90,8 +95,10 @@ export class App {
     this.sound.setEnabled(enabled);
     this.preferencesStore.save({ sound: enabled });
     this.soundToggle.render(enabled);
+    this.xo.renderSound(enabled);
     // Turning sound on answers with a tap, so the player hears that it works. Turning it off is silent by nature.
-    if (enabled) this.sound.play("tap");
+    // The X-O screen has its own tap, in the wooden sound of that game.
+    if (enabled) this.sound.play(this.xo.isOpen ? "xo-tap" : "tap");
   }
 
   /** A message in the toast, with the sound that says whether it is good news ("success") or not ("error"). */

@@ -46,6 +46,12 @@ const TIMBRES = {
   glass: { attack: 0.002, decay: 0.045, partials: [[1, 1, 1], [2, 0.18, 0.5], [3, 0.05, 0.3]] },
   // Odd harmonics only (a hollow, buzzy tone), for errors.
   pulse: { attack: 0.004, decay: 0.07, partials: [[1, 1, 1], [3, 0.33, 0.6], [5, 0.2, 0.4]] },
+  // The X-O family. A knock on wood: a short, dry tone with a hollow upper partial.
+  wood: { attack: 0.001, decay: 0.03, partials: [[1, 1, 1], [2.35, 0.5, 0.45], [3.9, 0.2, 0.3]] },
+  // A plucked metal tine (kalimba): a clear tone that rings and fades, with a faint metallic upper partial.
+  pluck: { attack: 0.002, decay: 0.3, partials: [[1, 1, 1], [2, 0.28, 0.5], [3, 0.12, 0.3], [5.4, 0.1, 0.1]] },
+  // The same, softer and darker, for losing.
+  pluckDark: { attack: 0.005, decay: 0.3, partials: [[1, 1, 1], [2, 0.1, 0.5], [3, 0.03, 0.3]] },
   // Bell or gong: inharmonic partials that die away at different speeds.
   gong: { attack: 0.002, decay: 0.55, partials: [[1, 1, 1], [2, 0.5, 0.7], [2.76, 0.7, 0.6], [5.4, 0.35, 0.3], [8.93, 0.15, 0.2]] },
 };
@@ -58,6 +64,15 @@ function note(at, name, dur, timbre, { gain = 1, decay, cents = 0 } = {}) {
 /** A short woodblock-like click (a damped sine plus a burst of noise), for the countdown. */
 function click(at, frequency, gain = 1) {
   return { kind: "click", at, frequency, gain };
+}
+
+/**
+ * Filtered noise, for the sounds that are not a pitch: a pencil scribbling ("strokes": the loudness pulses as the
+ * hand goes back and forth) and a page being turned ("swish": a quick rise and a fall). `bright` is how much of
+ * the high end is kept, from 0 to 1.
+ */
+function noise(at, dur, shape, { strokeRate = 12, bright = 0.5, gain = 1 } = {}) {
+  return { kind: "noise", at, dur, shape, strokeRate, bright, gain };
 }
 
 /** The notes of every cue: the musical design. Lengths are in seconds and stay under the catalogue's maxMs. */
@@ -102,6 +117,43 @@ const DESIGN = {
   "time-low": { length: 0.3, parts: [note(0, "A5", 0.08, "mallet", { decay: 0.05 }), note(0.12, "A5", 0.1, "mallet", { decay: 0.05 })] },
   tick: { length: 0.07, parts: [click(0, 1300)] },
   tap: { length: 0.07, parts: [note(0, "A5", 0.05, "glass", { decay: 0.025 })] },
+  // X-O. Marks: X is two quick low knocks (two strokes of the pencil), O one higher, rounder knock that slides
+  // down a little (one round stroke). They are knocks, not tunes, so they never compete with the result sounds.
+  "xo-x": { length: 0.24, parts: [note(0, "E4", 0.08, "wood"), note(0.085, "E4", 0.1, "wood", { gain: 0.85 })] },
+  "xo-o": { length: 0.22, parts: [note(0, "C5", 0.12, "wood", { decay: 0.05, cents: -60 }), note(0, "G5", 0.1, "wood", { gain: 0.2, decay: 0.04 })] },
+  // Two dull knocks, low: the move is refused.
+  "xo-blocked": { length: 0.28, dcBlock: true, parts: [note(0, "D3", 0.1, "wood", { decay: 0.045 }), note(0.12, "D3", 0.1, "wood", { decay: 0.045 })] },
+  "xo-tap": { length: 0.06, parts: [note(0, "G5", 0.04, "wood", { decay: 0.018 })] },
+  // The pencil strikes the line: scribbling that pulses about 13 times a second.
+  "xo-strike": { length: 0.42, parts: [noise(0, 0.38, "strokes", { strokeRate: 13, bright: 0.55 })] },
+  // A page turns.
+  "xo-new": { length: 0.36, parts: [noise(0, 0.3, "swish", { bright: 0.35 })] },
+  // Win: plucked G major arpeggio (G B D G) rising, then the chord left ringing.
+  "xo-win": {
+    length: 1.4,
+    parts: [
+      note(0, "G4", 0.1, "pluck"), note(0.09, "B4", 0.1, "pluck"), note(0.18, "D5", 0.1, "pluck"),
+      note(0.27, "G5", 1.0, "pluck", { decay: 0.4 }), note(0.27, "D5", 1.0, "pluck", { gain: 0.5, decay: 0.4 }),
+      note(0.27, "B4", 1.0, "pluck", { gain: 0.5, decay: 0.4 }), note(0.27, "G4", 1.0, "pluck", { gain: 0.5, decay: 0.4 }),
+    ],
+  },
+  // Lose: E minor, falling (B G E), darker, with a low E under the last note, sinking a little.
+  "xo-lose": {
+    length: 1.2,
+    parts: [
+      note(0, "B4", 0.22, "pluckDark"), note(0.22, "G4", 0.22, "pluckDark"),
+      note(0.44, "E4", 0.7, "pluckDark", { decay: 0.3, cents: -25 }), note(0.44, "E3", 0.7, "pluckDark", { gain: 0.6, decay: 0.3, cents: -25 }),
+    ],
+  },
+  // Draw: the same note twice, then an open fifth (A and E, no third) left ringing: neutral.
+  "xo-draw": {
+    length: 0.9,
+    parts: [
+      note(0, "A4", 0.16, "pluck"), note(0.18, "A4", 0.16, "pluck"),
+      note(0.36, "A4", 0.45, "pluck", { decay: 0.25 }), note(0.36, "E5", 0.45, "pluck", { gain: 0.5, decay: 0.25 }),
+    ],
+  },
+
   // Mirrored pairs: rising for opening and resuming, falling for closing and pausing.
   open: { length: 0.13, parts: [note(0, "C6", 0.05, "glass"), note(0.055, "G6", 0.07, "glass")] },
   close: { length: 0.13, parts: [note(0, "G6", 0.05, "glass"), note(0.055, "C6", 0.07, "glass")] },
@@ -174,9 +226,53 @@ function renderClick(buffer, { at, frequency, gain }) {
   }
 }
 
-function render({ length, parts }) {
+function renderNoise(buffer, { at, dur, shape, strokeRate, bright, gain }) {
+  const start = Math.round(at * SAMPLE_RATE);
+  const count = Math.round(dur * SAMPLE_RATE);
+  const random = seededRandom(shape === "strokes" ? 4321 : 8765);
+  let fast = 0; // follows the noise quickly: keeps the highs up to the `bright` cut-off
+  let slow = 0; // follows it slowly: subtracted, so the lows are removed and a band is left
+  const fade = Math.round(0.02 * SAMPLE_RATE);
+  for (let i = 0; i < count && start + i < buffer.length; i += 1) {
+    const t = i / SAMPLE_RATE;
+    const raw = random() * 2 - 1;
+    fast += (0.15 + 0.7 * bright) * (raw - fast);
+    slow += 0.04 * (raw - slow);
+    const band = fast - slow;
+
+    let envelope;
+    if (shape === "strokes") {
+      const rise = Math.min(1, t / 0.006);
+      envelope = rise * (0.55 + 0.45 * Math.abs(Math.sin(Math.PI * strokeRate * t)));
+    } else {
+      envelope = Math.min(1, t / 0.02) * Math.exp(-t / 0.09);
+    }
+    const out = i < count - fade ? 1 : (count - i) / fade;
+    buffer[start + i] += gain * envelope * out * band;
+  }
+}
+
+/**
+ * A very low note that dies away inside a few cycles leaves a lasting push of the speaker cone to one side (a DC
+ * offset). A one-pole high-pass at about 25 Hz takes it out without touching the start of the sound.
+ */
+function blockDc(buffer) {
+  const coefficient = 1 - (2 * Math.PI * 25) / SAMPLE_RATE;
+  let previousInput = 0;
+  let previousOutput = 0;
+  for (let i = 0; i < buffer.length; i += 1) {
+    const input = buffer[i];
+    previousOutput = coefficient * (previousOutput + input - previousInput);
+    previousInput = input;
+    buffer[i] = previousOutput;
+  }
+}
+
+function render({ length, parts, dcBlock = false }) {
   const buffer = new Float64Array(Math.round(length * SAMPLE_RATE));
-  for (const part of parts) (part.kind === "click" ? renderClick : renderNote)(buffer, part);
+  const renderers = { note: renderNote, click: renderClick, noise: renderNoise };
+  for (const part of parts) renderers[part.kind](buffer, part);
+  if (dcBlock) blockDc(buffer);
 
   const fade = Math.round(END_FADE_SECONDS * SAMPLE_RATE);
   for (let i = 0; i < fade; i += 1) buffer[buffer.length - 1 - i] *= i / fade;

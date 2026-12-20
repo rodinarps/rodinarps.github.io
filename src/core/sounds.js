@@ -67,6 +67,18 @@ export const SOUND_CUES = {
   resume: { group: "ui", level: "ui", maxMs: 200, event: "A timed match is resumed" },
   success: { group: "notice", level: "notice", maxMs: 450, event: "A backup is saved or imported, history cleared, the app is installed" },
   error: { group: "notice", level: "notice", maxMs: 450, event: "Something failed or was refused (also a + or - button at its limit)" },
+
+  // The X-O game has a sound identity of its own: wood and plucked strings (kalimba), where the other game has
+  // mallets and bells, and notes built on G and E instead of C. The rules above apply to it in the same way.
+  "xo-x": { group: "xo-mark", level: "notice", maxMs: 300, event: "X is drawn: two low strokes" },
+  "xo-o": { group: "xo-mark", level: "notice", maxMs: 300, event: "O is drawn: one higher, rounder stroke" },
+  "xo-blocked": { group: "xo-mark", level: "notice", maxMs: 300, event: "A move is refused: a taken cell, or not your turn" },
+  "xo-strike": { group: "xo-result", level: "result", maxMs: 450, event: "The pencil strikes the winning line" },
+  "xo-win": { group: "xo-result", level: "milestone", maxMs: 1400, event: "You win a round of X-O (or someone does, between two players)" },
+  "xo-lose": { group: "xo-result", level: "milestone", maxMs: 1200, event: "The computer wins a round of X-O" },
+  "xo-draw": { group: "xo-result", level: "milestone", maxMs: 900, event: "A round of X-O ends in a draw" },
+  "xo-new": { group: "xo-ui", level: "notice", maxMs: 400, event: "A page is turned: the X-O screen opens, or a new round starts" },
+  "xo-tap": { group: "xo-ui", level: "ui", maxMs: 100, event: "A button of the X-O screen" },
 };
 
 export const SOUND_CUE_IDS = Object.keys(SOUND_CUES);
@@ -139,4 +151,20 @@ export function countdownCue(secondsLeft) {
 
 export function pauseCue(paused) {
   return paused ? "pause" : "resume";
+}
+
+// X-O
+
+/** The sound of drawing a mark: X (two strokes, lower) and O (one stroke, higher) are told apart by ear. */
+export function xoMarkCue(mark) {
+  return mark === "x" ? "xo-x" : "xo-o";
+}
+
+/**
+ * The cues that close a round of X-O, for the outcome as the person at the screen sees it ("win", "lose" or
+ * "draw"). A line was made, so the pencil strikes it first; a draw has no line to strike.
+ */
+export function xoEndCues(outcome) {
+  if (outcome === "draw") return ["xo-draw"];
+  return ["xo-strike", outcome === "lose" ? "xo-lose" : "xo-win"];
 }

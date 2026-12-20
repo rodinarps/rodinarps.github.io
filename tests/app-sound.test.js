@@ -42,12 +42,13 @@ function setUp({ confirm = true } = {}) {
   };
   const preferencesStore = { save: vi.fn(() => true) };
   const soundToggle = { bind: vi.fn(), render: vi.fn() };
+  const xo = { bind: vi.fn(), renderSound: vi.fn(), refreshLanguage: vi.fn(), isOpen: false };
   const view = spies({ confirm: vi.fn(() => confirm) });
 
-  const app = new App(view, settingsDialog, spies(), history, preferencesStore, { language: "ar", difficulty: "easy" }, sound, soundToggle);
+  const app = new App(view, settingsDialog, spies(), history, preferencesStore, { language: "ar", difficulty: "easy" }, sound, soundToggle, xo);
   app.start();
   sound.log.length = 0;
-  return { app, sound, settingsDialog, history, preferencesStore, soundToggle, view };
+  return { app, sound, settingsDialog, history, preferencesStore, soundToggle, view, xo };
 }
 
 /** Starts a match the way the player does: through the settings dialog. */

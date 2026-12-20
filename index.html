@@ -23,6 +23,7 @@
   <link rel="preload" href="src/assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="src/assets/fonts/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="src/styles/main.css" />
+  <link rel="stylesheet" href="src/styles/xo.css" />
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
@@ -78,6 +79,14 @@
             <span class="mode-card-action"><span data-i18n="mode.free.action">ابدأ اللعب</span> <span class="flip-rtl" data-icon="arrow-up-right" aria-hidden="true"></span></span>
           </button>
         </div>
+        <button class="xo-card" id="open-xo" type="button">
+          <span class="xo-card-mark" aria-hidden="true"><span class="xo-card-x">X</span><span class="xo-card-o">O</span></span>
+          <span class="xo-card-text">
+            <span class="xo-card-title" data-i18n="xo.card.title">X-O على الكراسة</span>
+            <span class="xo-card-description" data-i18n="xo.card.description">ثلاث علامات في صف واحد، على ورق المربعات.</span>
+          </span>
+          <span class="xo-card-arrow flip-rtl" data-icon="arrow-up-right" aria-hidden="true"></span>
+        </button>
         <div class="home-links">
           <button class="history-link" id="open-history" type="button"><span data-icon="history" aria-hidden="true"></span> <span data-i18n="home.history">سجل المباريات</span> <span class="history-count" id="history-count">0</span></button>
           <button class="history-link install-link" id="install-button" type="button" hidden><span data-icon="smartphone" aria-hidden="true"></span> <span data-i18n="home.install">تثبيت التطبيق</span></button>
@@ -184,6 +193,62 @@
       <p class="footer-signature"><span class="footer-author">AbuKaram01</span><span class="footer-separator" aria-hidden="true">·</span><a class="footer-email" href="mailto:abukaram01@proton.me">abukaram01@proton.me</a></p>
     </footer>
   </main>
+
+  <section id="xo-screen" class="xo-screen" role="dialog" aria-modal="true" aria-label="لعبة إكس أو" data-i18n-aria-label="xo.screen.aria" hidden>
+    <div class="xo-paper">
+      <header class="xo-bar">
+        <button class="xo-icon-button" id="xo-back" type="button" aria-label="العودة إلى الرئيسية" data-i18n-aria-label="xo.back"><span class="flip-rtl" data-icon="arrow-left" aria-hidden="true"></span></button>
+        <h2 class="xo-title" id="xo-title" tabindex="-1"><span class="xo-x">X</span><span class="xo-dash" aria-hidden="true">-</span><span class="xo-o">O</span></h2>
+        <button class="xo-icon-button" id="xo-sound-toggle" type="button" aria-label="الصوت" data-i18n-aria-label="sound.label" aria-pressed="true"><span data-icon="volume-2" aria-hidden="true"></span></button>
+      </header>
+
+      <div class="xo-setup">
+        <div class="xo-choice" role="group" aria-labelledby="xo-opponent-label">
+          <span class="xo-label" id="xo-opponent-label" data-i18n="xo.opponent.label">اللعب ضد</span>
+          <button class="xo-chip" type="button" data-opponent="ai" aria-pressed="true" data-i18n="xo.opponent.ai">الكمبيوتر</button>
+          <button class="xo-chip" type="button" data-opponent="human" aria-pressed="false" data-i18n="xo.opponent.human">لاعب آخر</button>
+        </div>
+        <div class="xo-choice" id="xo-difficulty-group" role="group" aria-labelledby="xo-difficulty-label">
+          <span class="xo-label" id="xo-difficulty-label" data-i18n="dialog.difficulty">الصعوبة</span>
+          <button class="xo-chip" type="button" data-difficulty="easy" aria-pressed="false" data-i18n="difficulty.easy">سهل</button>
+          <button class="xo-chip" type="button" data-difficulty="medium" aria-pressed="true" data-i18n="difficulty.medium">متوسط</button>
+          <button class="xo-chip" type="button" data-difficulty="hard" aria-pressed="false" data-i18n="difficulty.hard">صعب</button>
+          <button class="xo-chip" type="button" data-difficulty="extreme" aria-pressed="false" data-i18n="difficulty.extreme">صعب للغاية</button>
+        </div>
+      </div>
+
+      <div class="xo-scores">
+        <div class="xo-score" data-side="x"><span class="xo-score-label" id="xo-label-x">أنت (X)</span><strong class="xo-score-value" id="xo-score-x">0</strong></div>
+        <div class="xo-score" data-side="draws"><span class="xo-score-label" id="xo-label-draws">تعادل</span><strong class="xo-score-value" id="xo-score-draws">0</strong></div>
+        <div class="xo-score" data-side="o"><span class="xo-score-label" id="xo-label-o">الكمبيوتر (O)</span><strong class="xo-score-value" id="xo-score-o">0</strong></div>
+      </div>
+
+      <p class="xo-status" id="xo-status" role="status" aria-live="polite" data-tone="neutral"></p>
+
+      <div class="xo-board">
+        <svg class="xo-lines" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+          <path d="M100 8 C98 90 102 210 100 292" /><path d="M200 10 C202 100 198 200 201 291" /><path d="M8 100 C90 102 210 98 292 100" /><path d="M9 201 C100 198 200 203 291 200" />
+        </svg>
+        <div class="xo-cells">
+            <button class="xo-cell" type="button" data-cell="0" aria-disabled="false" aria-label="الصف 1، العمود 1: فارغة"></button>
+            <button class="xo-cell" type="button" data-cell="1" aria-disabled="false" aria-label="الصف 1، العمود 2: فارغة"></button>
+            <button class="xo-cell" type="button" data-cell="2" aria-disabled="false" aria-label="الصف 1، العمود 3: فارغة"></button>
+            <button class="xo-cell" type="button" data-cell="3" aria-disabled="false" aria-label="الصف 2، العمود 1: فارغة"></button>
+            <button class="xo-cell" type="button" data-cell="4" aria-disabled="false" aria-label="الصف 2، العمود 2: فارغة"></button>
+            <button class="xo-cell" type="button" data-cell="5" aria-disabled="false" aria-label="الصف 2، العمود 3: فارغة"></button>
+            <button class="xo-cell" type="button" data-cell="6" aria-disabled="false" aria-label="الصف 3، العمود 1: فارغة"></button>
+            <button class="xo-cell" type="button" data-cell="7" aria-disabled="false" aria-label="الصف 3، العمود 2: فارغة"></button>
+            <button class="xo-cell" type="button" data-cell="8" aria-disabled="false" aria-label="الصف 3، العمود 3: فارغة"></button>
+        </div>
+        <svg class="xo-strike" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><path class="xo-strike-path" id="xo-strike-path" pathLength="1" d="M0 0" /></svg>
+      </div>
+
+      <div class="xo-actions">
+        <button class="xo-button xo-button-primary" id="xo-new-round" type="button" data-i18n="xo.newRound">جولة جديدة</button>
+        <button class="xo-button" id="xo-home" type="button" data-i18n="xo.home">الرئيسية</button>
+      </div>
+    </div>
+  </section>
 
   <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="dialog-title">
     <form method="dialog" id="settings-form" novalidate>
