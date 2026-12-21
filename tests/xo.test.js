@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   XO_DIFFICULTIES,
-  XO_HARD_MISTAKE_CHANCE,
+  XO_HARD_CARELESS_CHANCE,
   XO_LINES,
   XoGame,
   bestCells,
@@ -9,6 +9,7 @@ import {
   emptyBoard,
   emptyCells,
   isFull,
+  moveWeights,
   otherMark,
   winnerOf,
 } from "../src/core/xo.js";
@@ -105,12 +106,21 @@ describe("the computer's levels", () => {
     expect(chooseMove(board("x--", "---", "---"), "o", "medium", () => 0)).toBe(1); // nothing to win or block
   });
 
-  it("hard plays the best move, except for one move in five", () => {
-    expect(XO_HARD_MISTAKE_CHANCE).toBe(0.2);
+  it("hard plays the best move, except for one move in five, which is a medium move", () => {
+    expect(XO_HARD_CARELESS_CHANCE).toBe(0.2);
     const open = board("x--", "---", "---");
-    expect(chooseMove(open, "o", "hard", sequence(0.5, 0))).toBe(4);
-    // A random draw under 0.2 is the mistake: the next draw picks the first free cell, which loses to a corner opening.
-    expect(chooseMove(open, "o", "hard", sequence(0.1, 0))).toBe(1);
+    // Eight free cells: the best one (the centre) gets 80% plus its share of the careless 20%, the others 2.5% each.
+    const weights = new Map(moveWeights(open, "o", "hard"));
+    expect(weights.get(4)).toBeCloseTo(0.8 + 0.2 / 8, 10);
+    for (const cell of [1, 2, 3, 5, 6, 7, 8]) expect(weights.get(cell)).toBeCloseTo(0.2 / 8, 10);
+    expect(chooseMove(open, "o", "hard", () => 0.5)).toBe(4);
+    expect(chooseMove(open, "o", "hard", () => 0)).toBe(1);
+  });
+
+  it("hard never overlooks a win or a block, even when it is careless", () => {
+    // O must take the win at 5; a careless move is a medium move, which takes it too.
+    expect(moveWeights(board("xx-", "oo-", "---"), "o", "hard").find(([cell]) => cell === 5)[1]).toBe(1);
+    expect(moveWeights(board("xx-", "-o-", "---"), "o", "hard").find(([cell]) => cell === 2)[1]).toBe(1);
   });
 
   it("extreme always plays the best move", () => {
@@ -146,10 +156,6 @@ describe("the computer's levels", () => {
     expect(canBeBeaten("extreme", "x")).toBe(false);
   });
 
-  it("hard, when it makes no mistake, can never be beaten either", () => {
-    expect(canBeBeaten("hard", "o")).toBe(false);
-    expect(canBeBeaten("hard", "x")).toBe(false);
-  });
 });
 
 describe("a game against the computer", () => {
@@ -281,5 +287,111 @@ describe("a game between two people", () => {
     game.newRound();
     expect(game.turn).toBe("o");
     expect(game.place(4)).toMatchObject({ ok: true, mark: "o" });
+  });
+});
+
+describe("the levels get harder in the right order", () => {
+  /** Every position that can come up in a game, with whose turn it is. */
+  const positions = (() => {
+    const found = new Map();
+    const walk = (current, turn) => {
+      const key = current.join(",") + turn;
+      if (found.has(key) || winnerOf(current) || isFull(current)) return;
+      found.set(key, { board: current, turn });
+      for (const cell of emptyCells(current)) walk(current.map((value, index) => (index === cell ? turn : value)), otherMark(turn));
+    };
+    walk(emptyBoard(), "x");
+    return [...found.values()];
+  })();
+
+  const winningCells = (current, mark) =>
+    emptyCells(current).filter((cell) => winnerOf(current.map((value, index) => (index === cell ? mark : value))));
+
+  it("medium, hard and extreme never overlook a win, and never overlook a single threat that has to be blocked", () => {
+    expect(positions.length).toBeGreaterThan(4000);
+    for (const difficulty of ["medium", "hard", "extreme"]) {
+      for (const { board: current, turn } of positions) {
+        const weights = moveWeights(current, turn, difficulty);
+        const wins = winningCells(current, turn);
+        const threats = winningCells(current, otherMark(turn));
+        // With two threats at once no block can help, and perfect play treats every move as lost, so only one threat counts.
+        const allowed = wins.length > 0 ? wins : threats.length === 1 ? threats : [];
+        if (allowed.length === 0) continue;
+        for (const [cell, probability] of weights) {
+          if (probability > 0) expect(allowed, `${difficulty}: ${current.join(",")} ${turn} plays ${cell}`).toContain(cell);
+        }
+      }
+    }
+  });
+
+  it("easy, on the other hand, does overlook them: that is what makes it easy", () => {
+    const weights = moveWeights(board("xx-", "-o-", "---"), "o", "easy");
+    expect(weights.find(([cell]) => cell === 2)[1]).toBeLessThan(0.2);
+  });
+
+  it("gives probabilities that add up to 1, for free cells only", () => {
+    for (const difficulty of XO_DIFFICULTIES) {
+      for (const { board: current, turn } of positions) {
+        const weights = moveWeights(current, turn, difficulty);
+        expect(weights.reduce((sum, [, probability]) => sum + probability, 0)).toBeCloseTo(1, 9);
+        for (const [cell] of weights) expect(current[cell]).toBeNull();
+      }
+    }
+  });
+
+  /**
+   * What a person at the other side can expect against a level, from 0 (always loses) to 1 (always wins), a draw
+   * counting half. `person` is how that person plays: "best" always finds the best move, otherwise it is the
+   * level whose moves they make (a casual person plays like "medium", a beginner like "easy").
+   */
+  function expectedScore(level, person, computerMark) {
+    const memo = new Map();
+    const value = (current, turn) => {
+      const key = current.join(",") + turn;
+      if (memo.has(key)) return memo.get(key);
+
+      const win = winnerOf(current);
+      let result;
+      if (win) result = win.mark === computerMark ? 0 : 1;
+      else if (isFull(current)) result = 0.5;
+      else if (turn === computerMark) {
+        result = moveWeights(current, turn, level).reduce(
+          (sum, [cell, probability]) => sum + probability * value(current.map((v, index) => (index === cell ? turn : v)), otherMark(turn)),
+          0,
+        );
+      } else if (person === "best") {
+        result = Math.max(...emptyCells(current).map((cell) => value(current.map((v, index) => (index === cell ? turn : v)), otherMark(turn))));
+      } else {
+        result = moveWeights(current, turn, person).reduce(
+          (sum, [cell, probability]) => sum + probability * value(current.map((v, index) => (index === cell ? turn : v)), otherMark(turn)),
+          0,
+        );
+      }
+      memo.set(key, result);
+      return result;
+    };
+    return value(emptyBoard(), "x");
+  }
+
+  // Against three kinds of person, on either side of the board, the score of the person must fall at every step.
+  // (Hard once overlooked wins and blocks at random, and a casual player did better against it than against Medium.)
+  describe.each([
+    ["a person who always finds the best move", "best"],
+    ["a casual person (plays like medium)", "medium"],
+    ["a beginner (plays any free cell)", "easy"],
+  ])("against %s", (_name, person) => {
+    it.each(["o", "x"])("each level is harder than the one before, with the computer as %s", (computerMark) => {
+      const scores = XO_DIFFICULTIES.map((level) => expectedScore(level, person, computerMark));
+      for (let step = 1; step < scores.length; step += 1) {
+        expect(scores[step], `${XO_DIFFICULTIES[step]} against ${XO_DIFFICULTIES[step - 1]}: ${scores.map((s) => s.toFixed(3))}`).toBeLessThan(scores[step - 1]);
+      }
+    });
+  });
+
+  it("leaves the best person nothing but a draw against extreme, and something to win against hard", () => {
+    for (const computerMark of ["o", "x"]) {
+      expect(expectedScore("extreme", "best", computerMark)).toBeCloseTo(0.5, 10);
+      expect(expectedScore("hard", "best", computerMark)).toBeGreaterThan(0.5);
+    }
   });
 });

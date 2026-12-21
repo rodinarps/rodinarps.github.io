@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf
 const html = read("index.html");
 const css = read("src/styles/xo.css");
 const rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
-const screen = html.slice(html.indexOf('<section id="xo-screen"'), html.indexOf("</section>", html.indexOf('<section id="xo-screen"')));
+const screen = html.slice(html.indexOf('<section id="xo-screen"'), html.indexOf('<dialog id="settings-dialog"'));
 const card = /<button class="xo-card"[\s\S]*?<\/button>/.exec(html)[0];
 
 describe("the X-O entry on the home screen", () => {
@@ -99,7 +99,7 @@ describe("the notebook style", () => {
   });
 
   describe("has readable colours: every text colour against its background reaches the WCAG AA ratio of 4.5", () => {
-    const colour = (name) => /#([0-9a-f]{6})\b/i.exec(new RegExp(`--xo-${name}:\\s*(#[0-9a-f]{6})`, "i").exec(rules)[1])[1];
+    const colour = (name) => new RegExp(`--xo-${name}:\\s*#([0-9a-f]{6})`, "i").exec(rules)[1];
     const luminance = (hex) => {
       const [r, g, b] = [0, 2, 4].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255);
       const linear = (value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
@@ -112,7 +112,8 @@ describe("the notebook style", () => {
 
     it.each([
       ["ink", "paper"], ["ink", "card"], ["muted", "paper"], ["muted", "card"],
-      ["red", "paper"], ["red", "card"], ["blue", "paper"], ["blue", "card"], ["paper", "ink"],
+      ["red", "paper"], ["red", "card"], ["blue", "paper"], ["blue", "card"], ["paper", "ink"], ["paper", "red"],
+      ["ink", "note"], ["ink", "heat-1"], ["ink", "heat-2"], ["ink", "heat-3"],
     ])("%s on %s", (text, background) => {
       expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
     });
@@ -125,5 +126,40 @@ describe("the marks", () => {
   it("are strokes of length 1, so that the stylesheet can draw them with the pen", () => {
     expect([...marks.matchAll(/<path pathLength="1"/g)]).toHaveLength(3); // two strokes for X, one for O
     expect(marks).not.toMatch(/style=/); // the page's security policy forbids inline styles
+  });
+});
+
+describe("the X-O history page in the HTML", () => {
+  const history = screen.slice(screen.indexOf('<section id="xo-history-view"'));
+
+  it("is hidden until it is opened, and the game view is a separate block next to it", () => {
+    expect(/<section id="xo-history-view"[^>]*\bhidden\b/.test(screen)).toBe(true);
+    expect(screen).toContain('id="xo-game-view"');
+    expect(screen.indexOf('id="xo-game-view"')).toBeLessThan(screen.indexOf('id="xo-history-view"'));
+    expect(history).toContain('aria-labelledby="xo-history-title"');
+  });
+
+  it("has a history button between the new-round button and the home button", () => {
+    const newRound = screen.indexOf('id="xo-new-round"');
+    const open = screen.indexOf('id="xo-history-open"');
+    const home = screen.indexOf('id="xo-home"');
+    expect(newRound).toBeLessThan(open);
+    expect(open).toBeLessThan(home);
+  });
+
+  it("has the backup buttons and a file input that takes JSON only", () => {
+    for (const id of ["xoh-export", "xoh-import", "xoh-clear"]) expect(history, id).toMatch(new RegExp(`<button[^>]*id="${id}"[^>]*type="button"`));
+    expect(history).toMatch(/<input id="xoh-import-input" type="file" accept="application\/json,\.json" hidden \/>/);
+  });
+
+  it("has a message note for the screen, which readers are told about politely", () => {
+    expect(screen).toMatch(/<p class="xo-toast" id="xo-toast" role="status" aria-live="polite">/);
+  });
+
+  it("has every history key in both languages", () => {
+    const keys = Object.keys(ar).filter((name) => name.startsWith("xoh."));
+    expect(keys.length).toBeGreaterThan(20);
+    for (const key of keys) expect(en[key], key).toBeTypeOf("string");
+    expect(Object.keys(en).filter((name) => name.startsWith("xoh.")).sort()).toEqual([...keys].sort());
   });
 });

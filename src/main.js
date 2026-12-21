@@ -2,6 +2,7 @@ import { App } from "./app.js";
 import { registerServiceWorker, setUpInstallButton } from "./pwa.js";
 import { getBrowserStorage } from "./storage/browserStorage.js";
 import { HistoryStore } from "./storage/historyStore.js";
+import { XoHistoryStore } from "./storage/xoHistoryStore.js";
 import { PreferencesStore } from "./storage/preferences.js";
 import { requireElement } from "./ui/dom.js";
 import { HistoryView } from "./ui/historyView.js";
@@ -37,7 +38,7 @@ new App(
   preferences,
   sound,
   new SoundToggle(),
-  new XoScreen({ sound }),
+  new XoScreen({ sound, history: new XoHistoryStore(storage) }),
 ).start();
 
 // The page is translated and drawn: show it (see public/early-language.js).

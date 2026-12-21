@@ -29,6 +29,11 @@ export function describeMatchSetup(mode, setting) {
   return t(mode === "time" ? "history.setupTime" : "history.setupRounds", { n: setting });
 }
 
+/** "rodinarps-xo-history-2026-11-18.json" */
+export function formatXoBackupFileName(date = new Date()) {
+  return formatBackupFileName(date).replace("rodinarps-history-", "rodinarps-xo-history-");
+}
+
 /** "rodinarps-history-2026-11-18.json" */
 export function formatBackupFileName(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, "0");

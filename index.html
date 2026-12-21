@@ -202,52 +202,87 @@
         <button class="xo-icon-button" id="xo-sound-toggle" type="button" aria-label="الصوت" data-i18n-aria-label="sound.label" aria-pressed="true"><span data-icon="volume-2" aria-hidden="true"></span></button>
       </header>
 
-      <div class="xo-setup">
-        <div class="xo-choice" role="group" aria-labelledby="xo-opponent-label">
-          <span class="xo-label" id="xo-opponent-label" data-i18n="xo.opponent.label">اللعب ضد</span>
-          <button class="xo-chip" type="button" data-opponent="ai" aria-pressed="true" data-i18n="xo.opponent.ai">الكمبيوتر</button>
-          <button class="xo-chip" type="button" data-opponent="human" aria-pressed="false" data-i18n="xo.opponent.human">لاعب آخر</button>
+      <div id="xo-game-view" class="xo-game-view">
+        <div class="xo-setup">
+          <div class="xo-choice" role="group" aria-labelledby="xo-opponent-label">
+            <span class="xo-label" id="xo-opponent-label" data-i18n="xo.opponent.label">اللعب ضد</span>
+            <button class="xo-chip" type="button" data-opponent="ai" aria-pressed="true" data-i18n="xo.opponent.ai">الكمبيوتر</button>
+            <button class="xo-chip" type="button" data-opponent="human" aria-pressed="false" data-i18n="xo.opponent.human">لاعب آخر</button>
+          </div>
+          <div class="xo-choice" id="xo-difficulty-group" role="group" aria-labelledby="xo-difficulty-label">
+            <span class="xo-label" id="xo-difficulty-label" data-i18n="dialog.difficulty">الصعوبة</span>
+            <button class="xo-chip" type="button" data-difficulty="easy" aria-pressed="false" data-i18n="difficulty.easy">سهل</button>
+            <button class="xo-chip" type="button" data-difficulty="medium" aria-pressed="true" data-i18n="difficulty.medium">متوسط</button>
+            <button class="xo-chip" type="button" data-difficulty="hard" aria-pressed="false" data-i18n="difficulty.hard">صعب</button>
+            <button class="xo-chip" type="button" data-difficulty="extreme" aria-pressed="false" data-i18n="difficulty.extreme">صعب للغاية</button>
+          </div>
         </div>
-        <div class="xo-choice" id="xo-difficulty-group" role="group" aria-labelledby="xo-difficulty-label">
-          <span class="xo-label" id="xo-difficulty-label" data-i18n="dialog.difficulty">الصعوبة</span>
-          <button class="xo-chip" type="button" data-difficulty="easy" aria-pressed="false" data-i18n="difficulty.easy">سهل</button>
-          <button class="xo-chip" type="button" data-difficulty="medium" aria-pressed="true" data-i18n="difficulty.medium">متوسط</button>
-          <button class="xo-chip" type="button" data-difficulty="hard" aria-pressed="false" data-i18n="difficulty.hard">صعب</button>
-          <button class="xo-chip" type="button" data-difficulty="extreme" aria-pressed="false" data-i18n="difficulty.extreme">صعب للغاية</button>
+
+        <div class="xo-scores">
+          <div class="xo-score" data-side="x"><span class="xo-score-label" id="xo-label-x">أنت (X)</span><strong class="xo-score-value" id="xo-score-x">0</strong></div>
+          <div class="xo-score" data-side="draws"><span class="xo-score-label" id="xo-label-draws">تعادل</span><strong class="xo-score-value" id="xo-score-draws">0</strong></div>
+          <div class="xo-score" data-side="o"><span class="xo-score-label" id="xo-label-o">الكمبيوتر (O)</span><strong class="xo-score-value" id="xo-score-o">0</strong></div>
+        </div>
+
+        <p class="xo-status" id="xo-status" role="status" aria-live="polite" data-tone="neutral"></p>
+
+        <div class="xo-board">
+          <svg class="xo-lines" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+            <path d="M100 8 C98 90 102 210 100 292" /><path d="M200 10 C202 100 198 200 201 291" /><path d="M8 100 C90 102 210 98 292 100" /><path d="M9 201 C100 198 200 203 291 200" />
+          </svg>
+          <div class="xo-cells">
+              <button class="xo-cell" type="button" data-cell="0" aria-disabled="false" aria-label="الصف 1، العمود 1: فارغة"></button>
+              <button class="xo-cell" type="button" data-cell="1" aria-disabled="false" aria-label="الصف 1، العمود 2: فارغة"></button>
+              <button class="xo-cell" type="button" data-cell="2" aria-disabled="false" aria-label="الصف 1، العمود 3: فارغة"></button>
+              <button class="xo-cell" type="button" data-cell="3" aria-disabled="false" aria-label="الصف 2، العمود 1: فارغة"></button>
+              <button class="xo-cell" type="button" data-cell="4" aria-disabled="false" aria-label="الصف 2، العمود 2: فارغة"></button>
+              <button class="xo-cell" type="button" data-cell="5" aria-disabled="false" aria-label="الصف 2، العمود 3: فارغة"></button>
+              <button class="xo-cell" type="button" data-cell="6" aria-disabled="false" aria-label="الصف 3، العمود 1: فارغة"></button>
+              <button class="xo-cell" type="button" data-cell="7" aria-disabled="false" aria-label="الصف 3، العمود 2: فارغة"></button>
+              <button class="xo-cell" type="button" data-cell="8" aria-disabled="false" aria-label="الصف 3، العمود 3: فارغة"></button>
+          </div>
+          <svg class="xo-strike" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><path class="xo-strike-path" id="xo-strike-path" pathLength="1" d="M0 0" /></svg>
+        </div>
+
+        <div class="xo-actions">
+          <button class="xo-button xo-button-primary" id="xo-new-round" type="button" data-i18n="xo.newRound">جولة جديدة</button>
+          <button class="xo-button" id="xo-history-open" type="button" data-i18n="xo.history">السجل</button>
+          <button class="xo-button" id="xo-home" type="button" data-i18n="xo.home">الرئيسية</button>
         </div>
       </div>
 
-      <div class="xo-scores">
-        <div class="xo-score" data-side="x"><span class="xo-score-label" id="xo-label-x">أنت (X)</span><strong class="xo-score-value" id="xo-score-x">0</strong></div>
-        <div class="xo-score" data-side="draws"><span class="xo-score-label" id="xo-label-draws">تعادل</span><strong class="xo-score-value" id="xo-score-draws">0</strong></div>
-        <div class="xo-score" data-side="o"><span class="xo-score-label" id="xo-label-o">الكمبيوتر (O)</span><strong class="xo-score-value" id="xo-score-o">0</strong></div>
-      </div>
+      <section id="xo-history-view" class="xo-history" aria-labelledby="xo-history-title" hidden>
+        <h3 class="xo-history-title" id="xo-history-title" tabindex="-1" data-i18n="xoh.title">سجل X-O</h3>
 
-      <p class="xo-status" id="xo-status" role="status" aria-live="polite" data-tone="neutral"></p>
-
-      <div class="xo-board">
-        <svg class="xo-lines" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
-          <path d="M100 8 C98 90 102 210 100 292" /><path d="M200 10 C202 100 198 200 201 291" /><path d="M8 100 C90 102 210 98 292 100" /><path d="M9 201 C100 198 200 203 291 200" />
-        </svg>
-        <div class="xo-cells">
-            <button class="xo-cell" type="button" data-cell="0" aria-disabled="false" aria-label="الصف 1، العمود 1: فارغة"></button>
-            <button class="xo-cell" type="button" data-cell="1" aria-disabled="false" aria-label="الصف 1، العمود 2: فارغة"></button>
-            <button class="xo-cell" type="button" data-cell="2" aria-disabled="false" aria-label="الصف 1، العمود 3: فارغة"></button>
-            <button class="xo-cell" type="button" data-cell="3" aria-disabled="false" aria-label="الصف 2، العمود 1: فارغة"></button>
-            <button class="xo-cell" type="button" data-cell="4" aria-disabled="false" aria-label="الصف 2، العمود 2: فارغة"></button>
-            <button class="xo-cell" type="button" data-cell="5" aria-disabled="false" aria-label="الصف 2، العمود 3: فارغة"></button>
-            <button class="xo-cell" type="button" data-cell="6" aria-disabled="false" aria-label="الصف 3، العمود 1: فارغة"></button>
-            <button class="xo-cell" type="button" data-cell="7" aria-disabled="false" aria-label="الصف 3، العمود 2: فارغة"></button>
-            <button class="xo-cell" type="button" data-cell="8" aria-disabled="false" aria-label="الصف 3، العمود 3: فارغة"></button>
+        <div class="xo-stat-grid" role="group" aria-label="إجمالي الجولات ضد الكمبيوتر" data-i18n-aria-label="xoh.statsAria">
+          <div class="xo-stat"><strong class="xo-stat-value" id="xoh-games">0</strong><span class="xo-stat-label" data-i18n="xoh.stat.games">الجولات</span></div>
+          <div class="xo-stat" data-tone="win"><strong class="xo-stat-value" id="xoh-wins">0</strong><span class="xo-stat-label" data-i18n="stat.wins">الانتصارات</span></div>
+          <div class="xo-stat" data-tone="lose"><strong class="xo-stat-value" id="xoh-losses">0</strong><span class="xo-stat-label" data-i18n="stat.losses">الهزائم</span></div>
+          <div class="xo-stat" data-tone="rate"><strong class="xo-stat-value" id="xoh-winrate">—</strong><span class="xo-stat-label" data-i18n="stat.winRate">نسبة الفوز</span></div>
         </div>
-        <svg class="xo-strike" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><path class="xo-strike-path" id="xo-strike-path" pathLength="1" d="M0 0" /></svg>
-      </div>
+        <p class="xo-history-summary" id="xoh-summary"></p>
 
-      <div class="xo-actions">
-        <button class="xo-button xo-button-primary" id="xo-new-round" type="button" data-i18n="xo.newRound">جولة جديدة</button>
-        <button class="xo-button" id="xo-home" type="button" data-i18n="xo.home">الرئيسية</button>
-      </div>
+        <h4 class="xo-history-subheading" data-i18n="xoh.byLevel">حسب الصعوبة</h4>
+        <ul class="xo-level-list" id="xoh-levels"></ul>
+
+        <h4 class="xo-history-subheading" id="xoh-heat-title" data-i18n="xoh.yourCells">الخانات التي تضع فيها X</h4>
+        <div class="xo-heat" id="xoh-heat" role="group" aria-labelledby="xoh-heat-title"></div>
+
+        <h4 class="xo-history-subheading" data-i18n="xoh.recent">آخر الجولات</h4>
+        <p class="xo-history-empty" id="xoh-empty"></p>
+        <ul class="xo-game-list" id="xoh-list" hidden></ul>
+        <p class="xo-history-note" id="xoh-list-note" hidden></p>
+
+        <div class="xo-history-actions">
+          <button class="xo-button" id="xoh-export" type="button"><span data-icon="download" aria-hidden="true"></span> <span data-i18n="history.export">تصدير نسخة احتياطية</span></button>
+          <button class="xo-button" id="xoh-import" type="button"><span data-icon="upload" aria-hidden="true"></span> <span data-i18n="history.import">استيراد نسخة احتياطية</span></button>
+          <button class="xo-button" id="xoh-clear" type="button"><span data-icon="trash-2" aria-hidden="true"></span> <span data-i18n="history.clear">مسح السجل</span></button>
+          <input id="xoh-import-input" type="file" accept="application/json,.json" hidden />
+        </div>
+        <p class="xo-history-note" id="xoh-note"></p>
+      </section>
     </div>
+    <p class="xo-toast" id="xo-toast" role="status" aria-live="polite"></p>
   </section>
 
   <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="dialog-title">

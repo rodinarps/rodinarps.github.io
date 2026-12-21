@@ -128,6 +128,8 @@ const DESIGN = {
   "xo-strike": { length: 0.42, parts: [noise(0, 0.38, "strokes", { strokeRate: 13, bright: 0.55 })] },
   // A page turns.
   "xo-new": { length: 0.36, parts: [noise(0, 0.3, "swish", { bright: 0.35 })] },
+  // Saved: two plucked notes rising (G then D), short and bright: it worked.
+  "xo-saved": { length: 0.4, parts: [note(0, "G5", 0.08, "pluck", { decay: 0.1 }), note(0.08, "D6", 0.22, "pluck", { decay: 0.14 })] },
   // Win: plucked G major arpeggio (G B D G) rising, then the chord left ringing.
   "xo-win": {
     length: 1.4,

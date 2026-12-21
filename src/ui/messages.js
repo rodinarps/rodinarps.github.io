@@ -72,6 +72,24 @@ const IMPORT_ERROR_TEXT = {
   "save-failed": "import.saveFailed",
 };
 
+/** The same messages for the X-O history: its rounds are "rounds", not "matches". */
+export function xoImportMessage({ added, duplicates, invalid }) {
+  const parts = [t("xoh.import.done", { added })];
+  if (duplicates > 0) parts.push(t("import.duplicates", { count: duplicates }));
+  if (invalid > 0) parts.push(t("import.invalid", { count: invalid }));
+  return `${parts.join(" · ")}.`;
+}
+
+const XO_IMPORT_ERROR_TEXT = {
+  "invalid-file": "xoh.import.invalidFile",
+  "unsupported-version": "import.unsupportedVersion",
+  "save-failed": "xoh.import.saveFailed",
+};
+
+export function xoImportErrorMessage(error) {
+  return error instanceof HistoryImportError ? t(XO_IMPORT_ERROR_TEXT[error.code]) : t("msg.importFailed");
+}
+
 export function importErrorMessage(error) {
   return error instanceof HistoryImportError ? t(IMPORT_ERROR_TEXT[error.code]) : t("msg.importFailed");
 }

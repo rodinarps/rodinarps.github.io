@@ -22,8 +22,11 @@ export const XO_LINES = [
   [2, 4, 6],
 ];
 
-/** How often "hard" plays a random move instead of the best one, so that it can be beaten. */
-export const XO_HARD_MISTAKE_CHANCE = 0.2;
+/**
+ * How often "hard" plays carelessly instead of perfectly, so that it can be beaten. A careless move is a "medium"
+ * move: it still takes a win and blocks a loss when it can, so Hard never looks silly in an obvious spot.
+ */
+export const XO_HARD_CARELESS_CHANCE = 0.2;
 
 /** How long the computer "thinks" before it moves, so the move does not appear in the same instant as yours. */
 export const XO_AI_DELAY_MS = 600;
@@ -85,31 +88,64 @@ export function bestCells(board, mark) {
   return scored.filter((entry) => entry.value === best).map((entry) => entry.cell);
 }
 
+const uniform = (cells) => cells.map((cell) => [cell, 1 / cells.length]);
+
+/** What "medium" plays: a win if there is one, else a block if one is needed, else any free cell. */
+function sensibleWeights(board, mark) {
+  const forced = winningCell(board, mark) ?? winningCell(board, otherMark(mark));
+  return forced !== null ? [[forced, 1]] : uniform(emptyCells(board));
+}
+
+/** Mixes two lists of [cell, probability]: `share` of the first and the rest of the second. Sorted by cell. */
+function blend(first, share, second) {
+  const mixed = new Map();
+  for (const [cell, probability] of first) mixed.set(cell, (mixed.get(cell) ?? 0) + probability * share);
+  for (const [cell, probability] of second) mixed.set(cell, (mixed.get(cell) ?? 0) + probability * (1 - share));
+  return [...mixed].sort((a, b) => a[0] - b[0]);
+}
+
 /**
- * The computer's move for `mark`, or `null` if the board is full.
+ * How likely the computer is to play each free cell, as a list of [cell, probability] (empty if the board is
+ * full). The levels are defined here, so their strength can be measured exactly, without playing games:
  * - easy: any free cell.
  * - medium: wins if it can, blocks you if it must, otherwise any free cell.
- * - hard: plays perfectly, except that one move in five is random.
- * - extreme: plays perfectly. The best you can do against it is a draw.
- * `random` returns a number from 0 up to (not including) 1; it is a parameter so the tests can fix it.
+ * - hard: perfect play, except that one move in five (XO_HARD_CARELESS_CHANCE) is a medium move.
+ * - extreme: perfect play. The best you can do against it is a draw.
+ * Each level is at least as good as the one before in every position, so a harder level is never easier.
  */
-export function chooseMove(board, mark, difficulty, random = Math.random) {
+export function moveWeights(board, mark, difficulty) {
   const free = emptyCells(board);
-  if (free.length === 0) return null;
-  const pick = (cells) => cells[Math.floor(random() * cells.length)];
+  if (free.length === 0) return [];
 
   switch (difficulty) {
     case "easy":
-      return pick(free);
+      return uniform(free);
     case "medium":
-      return winningCell(board, mark) ?? winningCell(board, otherMark(mark)) ?? pick(free);
+      return sensibleWeights(board, mark);
     case "hard":
-      return random() < XO_HARD_MISTAKE_CHANCE ? pick(free) : pick(bestCells(board, mark));
+      return blend(sensibleWeights(board, mark), XO_HARD_CARELESS_CHANCE, uniform(bestCells(board, mark)));
     case "extreme":
-      return pick(bestCells(board, mark));
+      return uniform(bestCells(board, mark));
     default:
       throw new Error(`Unknown X-O difficulty: ${difficulty}`);
   }
+}
+
+/**
+ * The computer's move for `mark`, drawn from `moveWeights`, or `null` if the board is full.
+ * `random` returns a number from 0 up to (not including) 1; it is a parameter so the tests can fix it.
+ */
+export function chooseMove(board, mark, difficulty, random = Math.random) {
+  const weights = moveWeights(board, mark, difficulty);
+  if (weights.length === 0) return null;
+
+  const roll = random();
+  let total = 0;
+  for (const [cell, probability] of weights) {
+    total += probability;
+    if (roll < total) return cell;
+  }
+  return weights[weights.length - 1][0];
 }
 
 /**
@@ -125,6 +161,8 @@ export class XoGame {
   turn = "x";
   /** Who made the first move of the current round. It alternates, so neither side always starts. */
   starter = "x";
+  /** The cells played in the current round, in order. With `starter` it is enough to replay the round. */
+  moves = [];
   /** "playing", "won" or "draw". */
   status = "playing";
   /** `{ mark, line }` once someone has won. */
@@ -163,6 +201,7 @@ export class XoGame {
 
     const mark = this.turn;
     this.board[cell] = mark;
+    this.moves.push(cell);
     const winner = winnerOf(this.board);
     if (winner) {
       this.status = "won";
@@ -192,6 +231,7 @@ export class XoGame {
   newRound() {
     if (this.status !== "playing") this.starter = otherMark(this.starter);
     this.board = emptyBoard();
+    this.moves = [];
     this.turn = this.starter;
     this.status = "playing";
     this.winner = null;

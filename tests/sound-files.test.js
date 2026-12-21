@@ -142,6 +142,14 @@ describe("what the files sound like", () => {
       expect(Math.abs(second - first) / first).toBeLessThan(0.02);
     });
 
+    it("rise when something is saved (G5 then D6)", () => {
+      const first = strongestNote(xo("saved"), 0.005, 0.075);
+      const second = strongestNote(xo("saved"), 0.1, 0.2);
+      expect(first).toBeGreaterThan(760);
+      expect(first).toBeLessThan(810);
+      expect(second).toBeGreaterThan(first * 1.3);
+    });
+
     it("do not sound like the rock-paper-scissors family: the keys differ (G and E against C)", () => {
       const rps = strongestNote(files.get("round-win.wav"), 0.01, 0.07); // C5
       const xoFirst = strongestNote(xo("win"), 0.01, 0.08); // G4

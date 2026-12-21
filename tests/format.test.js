@@ -6,8 +6,10 @@ import {
   formatMatchDate,
   formatPercent,
   formatTimeLeft,
+  formatXoBackupFileName,
 } from "../src/ui/format.js";
-import { buildBanner, finalBanner, importMessage, roundBanner } from "../src/ui/messages.js";
+import { HistoryImportError } from "../src/storage/historyStore.js";
+import { buildBanner, finalBanner, importMessage, roundBanner, xoImportErrorMessage, xoImportMessage } from "../src/ui/messages.js";
 
 describe("in English", () => {
   beforeEach(() => setLanguage("en"));
@@ -108,5 +110,19 @@ describe("language independent helpers", () => {
 
   it("names backup files by date", () => {
     expect(formatBackupFileName(new Date(2026, 10, 8))).toBe("rodinarps-history-2026-11-08.json");
+  });
+
+  it("names the backup files of the X-O history apart from the other game's", () => {
+    expect(formatXoBackupFileName(new Date(2026, 10, 8))).toBe("rodinarps-xo-history-2026-11-08.json");
+  });
+
+  it("words the X-O import messages in rounds, in both languages", () => {
+    setLanguage("en");
+    expect(xoImportMessage({ added: 3, duplicates: 1, invalid: 0 })).toBe("Rounds imported: 3 · 1 already saved.");
+    expect(xoImportErrorMessage(new HistoryImportError("invalid-file"))).toBe("This file is not a backup of the X-O history.");
+    expect(xoImportErrorMessage(new HistoryImportError("save-failed"))).toContain("imported rounds");
+    expect(xoImportErrorMessage(new Error("other"))).toBe("Couldn't read that file.");
+    setLanguage("ar");
+    expect(xoImportMessage({ added: 3, duplicates: 0, invalid: 0 })).toBe("تم استيراد الجولات: 3.");
   });
 });

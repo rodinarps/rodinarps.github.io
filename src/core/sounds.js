@@ -77,6 +77,7 @@ export const SOUND_CUES = {
   "xo-win": { group: "xo-result", level: "milestone", maxMs: 1400, event: "You win a round of X-O (or someone does, between two players)" },
   "xo-lose": { group: "xo-result", level: "milestone", maxMs: 1200, event: "The computer wins a round of X-O" },
   "xo-draw": { group: "xo-result", level: "milestone", maxMs: 900, event: "A round of X-O ends in a draw" },
+  "xo-saved": { group: "xo-ui", level: "notice", maxMs: 450, event: "A backup is saved or imported, or the history cleared (X-O screen)" },
   "xo-new": { group: "xo-ui", level: "notice", maxMs: 400, event: "A page is turned: the X-O screen opens, or a new round starts" },
   "xo-tap": { group: "xo-ui", level: "ui", maxMs: 100, event: "A button of the X-O screen" },
 };

@@ -142,7 +142,7 @@ describe("the sounds of X-O", () => {
 
   it("has its own group of cues, none of them shared with the rock-paper-scissors sounds", () => {
     const own = SOUND_CUE_IDS.filter((cue) => cue.startsWith("xo-"));
-    expect(own).toHaveLength(9);
+    expect(own).toHaveLength(10);
     for (const cue of own) expect(SOUND_CUES[cue].group, cue).toMatch(/^xo-/);
     for (const cue of SOUND_CUE_IDS.filter((id) => !id.startsWith("xo-"))) expect(SOUND_CUES[cue].group, cue).not.toMatch(/^xo-/);
   });
