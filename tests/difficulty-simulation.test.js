@@ -35,8 +35,9 @@ function aiWinRate(level, player, rounds = 1500, seed = 7) {
 describe("difficulty levels against simulated players", () => {
   it("nobody beats a random player: every level wins about a third of the time", () => {
     for (const level of ["easy", "medium", "hard", "extreme"]) {
-      expect(aiWinRate(level, randomPlayer)).toBeGreaterThan(0.28);
-      expect(aiWinRate(level, randomPlayer)).toBeLessThan(0.39);
+      const rate = aiWinRate(level, randomPlayer);
+      expect(rate, level).toBeGreaterThan(0.28);
+      expect(rate, level).toBeLessThan(0.39);
     }
   });
 

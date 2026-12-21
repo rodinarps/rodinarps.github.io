@@ -56,36 +56,57 @@ function winningCell(board, mark) {
   );
 }
 
-/**
- * How good a position is for `me`, with `turn` to move: a win is worth more the sooner it comes, a loss costs
- * less the later it comes, and a draw is 0 (minimax over the whole game, which is small enough to search fully).
- */
-function valueOf(board, turn, me, depth) {
-  const win = winnerOf(board);
-  if (win) return win.mark === me ? 10 - depth : depth - 10;
-  if (isFull(board)) return 0;
+const boardKey = (board) => board.map((cell) => cell ?? "-").join("");
 
-  let best = turn === me ? -Infinity : Infinity;
-  for (const cell of emptyCells(board)) {
-    board[cell] = turn;
-    const value = valueOf(board, otherMark(turn), me, depth + 1);
-    board[cell] = null;
-    best = turn === me ? Math.max(best, value) : Math.min(best, value);
+/** What each position is worth, so a position that is reached in several orders is worked out once. */
+const valueCache = new Map();
+const bestCellsCache = new Map();
+
+/**
+ * How good a position is for `me`, with `turn` to move: a win is worth more the sooner it comes (counted in
+ * marks on the board, so the value of a position does not depend on where the search started), a loss costs less
+ * the later it comes, and a draw is 0. This is minimax over the whole game, which is small enough to search fully.
+ */
+function valueOf(board, turn, me) {
+  const key = `${me}${turn}${boardKey(board)}`;
+  const known = valueCache.get(key);
+  if (known !== undefined) return known;
+
+  const marks = board.length - emptyCells(board).length;
+  const win = winnerOf(board);
+  let value;
+  if (win) value = win.mark === me ? 10 - marks : marks - 10;
+  else if (isFull(board)) value = 0;
+  else {
+    value = turn === me ? -Infinity : Infinity;
+    for (const cell of emptyCells(board)) {
+      board[cell] = turn;
+      const next = valueOf(board, otherMark(turn), me);
+      board[cell] = null;
+      value = turn === me ? Math.max(value, next) : Math.min(value, next);
+    }
   }
-  return best;
+  valueCache.set(key, value);
+  return value;
 }
 
 /** Every cell that gives `mark` the best result with perfect play on both sides. */
 export function bestCells(board, mark) {
+  const key = `${mark}${boardKey(board)}`;
+  const known = bestCellsCache.get(key);
+  if (known) return [...known];
+
   const work = [...board];
   const scored = emptyCells(work).map((cell) => {
     work[cell] = mark;
-    const value = valueOf(work, otherMark(mark), mark, 1);
+    const value = valueOf(work, otherMark(mark), mark);
     work[cell] = null;
     return { cell, value };
   });
   const best = Math.max(...scored.map((entry) => entry.value));
-  return scored.filter((entry) => entry.value === best).map((entry) => entry.cell);
+  const cells = scored.filter((entry) => entry.value === best).map((entry) => entry.cell);
+  bestCellsCache.set(key, cells);
+  return [...cells];
 }
 
 const uniform = (cells) => cells.map((cell) => [cell, 1 / cells.length]);
