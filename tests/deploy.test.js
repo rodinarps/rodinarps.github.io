@@ -29,6 +29,39 @@ describe("publishing to GitHub Pages", () => {
       expect(copied).not.toContain(name);
   });
 
+  describe("can be retried without uploading twice", () => {
+    // Two artifacts of the same name in one run cannot be published, and a retry of a single job that uploads
+    // and deploys adds a second one. So the upload and the publication are two jobs, and only the second is retried.
+    const deployStart = workflow.indexOf("\n  deploy:");
+    const buildPart = workflow.slice(workflow.indexOf("\n  build:"), deployStart);
+    const deployPart = workflow.slice(deployStart);
+
+    it("has a build job and a deploy job that waits for it", () => {
+      expect(workflow.indexOf("\n  build:")).toBeGreaterThan(-1);
+      expect(deployStart).toBeGreaterThan(workflow.indexOf("\n  build:"));
+      expect(deployPart).toMatch(/needs:\s*build/);
+    });
+
+    it("tests, collects and uploads in the build job, once", () => {
+      expect(buildPart).toContain("npm test");
+      expect(buildPart).toContain("cp -r");
+      expect(buildPart.match(/upload-pages-artifact/g)).toHaveLength(1);
+      expect(deployPart).not.toContain("upload-pages-artifact");
+      expect(deployPart).not.toContain("npm test");
+    });
+
+    it("only publishes in the deploy job, once, which is the one in the github-pages environment", () => {
+      expect(deployPart.match(/deploy-pages/g)).toHaveLength(1);
+      expect(buildPart).not.toContain("deploy-pages");
+      expect(deployPart).toMatch(/environment:\s*\n\s*name: github-pages/);
+      expect(buildPart).not.toContain("environment:");
+    });
+
+    it("can be started by hand, for a run that has to be replaced and not retried", () => {
+      expect(workflow).toMatch(/\n  workflow_dispatch:/);
+    });
+  });
+
   it("runs the tests before publishing", () => {
     expect(workflow.indexOf("npm test")).toBeGreaterThan(-1);
     expect(workflow.indexOf("npm test")).toBeLessThan(workflow.indexOf("upload-pages-artifact"));

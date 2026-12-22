@@ -1,5 +1,11 @@
 # Runs the tests, then publishes the game to GitHub Pages on every push to main.
 # There is no build step: the game's files are published exactly as they are in the repository.
+#
+# It is two jobs, "build" (tests, collect and upload the files) and "deploy" (publish what was uploaded), so that a
+# failed publication can be retried with "Re-run failed jobs" without uploading again. In a single job, a retry
+# uploads the files a second time into the same run, a run with two artifacts of the same name cannot be published
+# ("Multiple artifacts named github-pages were unexpectedly found"), and every further retry makes it worse.
+# If a run is stuck like that, do not re-run it: start a new one (push, or "Run workflow").
 name: Deploy to GitHub Pages
 
 on:
@@ -17,11 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -46,6 +49,14 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: ./_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
