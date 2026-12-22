@@ -73,7 +73,15 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 /** Every cue lasts exactly its catalogue limit, which makes the arithmetic of the tests easy to follow. */
 const lengthOf = (cue) => SOUND_CUES[cue].maxMs / 1000;
 
-function makePlayer({ enabled = true, broken = [], missing = [] } = {}) {
+/** A context that only decodes, like the browser's OfflineAudioContext. */
+class FakeOffline {
+  decodeAudioData(bytes, resolve, reject) {
+    if (bytes.broken) reject(new Error("cannot decode"));
+    else resolve({ duration: bytes.duration });
+  }
+}
+
+function makePlayer({ enabled = true, broken = [], missing = [], offline = FakeOffline } = {}) {
   let context = null;
   class Context extends FakeContext {
     constructor() {
@@ -84,6 +92,7 @@ function makePlayer({ enabled = true, broken = [], missing = [] } = {}) {
   const player = new SoundPlayer({
     enabled,
     AudioContextClass: Context,
+    OfflineAudioContextClass: offline,
     folder: new URL("https://example.test/sounds/"),
     loadBytes: async (url) => {
       const cue = url.split("/").pop().replace(".wav", "");
@@ -119,9 +128,67 @@ describe("SoundPlayer", () => {
     expect(player.play("round-win")).toBeCloseTo(lengthOf("round-win"));
   });
 
-  it("downloads every file of the catalogue, and decodes them once there is an audio context", async () => {
+  it("downloads and decodes every file of the catalogue", async () => {
     const { player } = await unlockedPlayer();
     expect([...player.buffers.keys()].sort()).toEqual([...SOUND_CUE_IDS].sort());
+  });
+
+  describe("the first sound", () => {
+    it("is decoded before anyone has clicked: preparing sounds does not need a gesture", async () => {
+      const { player, context } = makePlayer();
+      await player.preload();
+      expect([...player.buffers.keys()].sort()).toEqual([...SOUND_CUE_IDS].sort());
+      expect(context()).toBeNull(); // no audio context yet: nothing could have been played
+    });
+
+    it("plays at the very first click, with no waiting for anything to be decoded", async () => {
+      const { player, context } = makePlayer();
+      await player.preload();
+
+      // The player's first click: the page unlocks audio, then the button asks for its tap, in the same instant.
+      player.unlock();
+      expect(player.play("tap")).toBeGreaterThan(0);
+      expect(context().sources).toHaveLength(1);
+    });
+
+    it("is still decoded at the first click in a browser that cannot decode before it", async () => {
+      const { player, context } = makePlayer({ offline: null });
+      await player.preload();
+      expect(player.buffers.size).toBe(0);
+
+      player.unlock();
+      await flush();
+      expect(context().state).toBe("running");
+      expect(player.play("tap")).toBeGreaterThan(0);
+    });
+
+    it("falls back the same way when the decode-only context cannot be created", async () => {
+      const Broken = class {
+        constructor() {
+          throw new Error("not supported");
+        }
+      };
+      const { player } = makePlayer({ offline: Broken });
+      await player.preload();
+      expect(player.buffers.size).toBe(0);
+
+      player.unlock();
+      await flush();
+      expect(player.play("tap")).toBeGreaterThan(0);
+    });
+
+    it("decodes at 48 kHz, so the files are converted once and not at every play", async () => {
+      const sizes = [];
+      class Recording extends FakeOffline {
+        constructor(channels, length, sampleRate) {
+          super();
+          sizes.push([channels, length, sampleRate]);
+        }
+      }
+      const { player } = makePlayer({ offline: Recording });
+      await player.preload();
+      expect(sizes).toEqual([[1, 1, 48000]]); // one decoder, shared by every file
+    });
   });
 
   it("starts a cue right away, or after a delay", async () => {

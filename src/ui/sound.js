@@ -11,6 +11,12 @@ const CUT_FADE_SECONDS = 0.012;
 /** Browsers keep audio locked until the player does something. These are the actions that unlock it. */
 const UNLOCK_EVENTS = ["pointerup", "click", "keydown"];
 
+/**
+ * The sounds are decoded before anyone has clicked, using a context that only decodes (it needs no gesture). They
+ * are decoded at 48 kHz, the usual rate of the audio hardware, so they are converted once here and not at every play.
+ */
+const DECODE_SAMPLE_RATE = 48_000;
+
 /** The buttons that answer a press with a quiet tap. Buttons with a sound of their own (such as + and -) are not here. */
 export const TAP_SELECTOR = ".preset-button, .difficulty-button, .language-toggle, .history-link, .back-control";
 
@@ -29,30 +35,38 @@ export class SoundPlayer {
   enabled;
   context = null;
   master = null;
-  /** Files downloaded but not decoded yet (decoding needs the audio context, which needs a first click). */
+  /** Files downloaded but not decoded yet. */
   pending = new Map();
   buffers = new Map();
   /** Cues that are sounding now or are scheduled: { cue, group, source, gain, startAt, endAt }. */
   voices = new Set();
   loading = null;
+  /** A context that never plays, only decodes files: browsers let it do that without a click. */
+  decoder = null;
 
   AudioContextClass;
+  OfflineAudioContextClass;
   loadBytes;
   folder;
 
   constructor({
     enabled = true,
     AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext,
+    OfflineAudioContextClass = globalThis.OfflineAudioContext ?? globalThis.webkitOfflineAudioContext,
     loadBytes = fetchBytes,
     folder = new URL("../assets/sounds/", import.meta.url),
   } = {}) {
     this.enabled = enabled;
     this.AudioContextClass = AudioContextClass;
+    this.OfflineAudioContextClass = OfflineAudioContextClass;
     this.loadBytes = loadBytes;
     this.folder = folder;
   }
 
-  /** Downloads every file now (no audio context needed), so the first sounds are ready the moment audio unlocks. */
+  /**
+   * Downloads and decodes every file now, without waiting for a click, so the very first sound is ready: the
+   * browsers only let a page start playing after a click, but they let it prepare sounds before that.
+   */
   preload() {
     this.loading ??= Promise.allSettled(
       SOUND_CUE_IDS.map(async (cue) => {
@@ -62,9 +76,22 @@ export class SoundPlayer {
     return this.loading;
   }
 
-  /** Decodes what has been downloaded, once there is an audio context. A file that fails just stays silent. */
+  /** What decodes the files: the real audio context once there is one, until then a decode-only one (or `null`). */
+  decoderFor() {
+    if (this.context) return this.context;
+    if (this.decoder === null && this.OfflineAudioContextClass) {
+      try {
+        this.decoder = new this.OfflineAudioContextClass(1, 1, DECODE_SAMPLE_RATE);
+      } catch {
+        this.decoder = false; // this browser cannot do it: the files are decoded at the first click instead
+      }
+    }
+    return this.decoder || null;
+  }
+
+  /** Decodes what has been downloaded. A file that fails to decode just stays silent. */
   async decodePending() {
-    const context = this.context;
+    const context = this.decoderFor();
     if (!context) return;
     const cues = [...this.pending.keys()];
     await Promise.allSettled(
