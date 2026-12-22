@@ -40,16 +40,16 @@
   --xo-squares: linear-gradient(var(--xo-grid) 1px, transparent 1px), linear-gradient(90deg, var(--xo-grid) 1px, transparent 1px);
 }
 
-/* The entry on the home screen: a torn-off corner of the notebook, slightly crooked */
+/* The entry on the home screen: a torn-off corner of the notebook, slightly crooked. It is one slim line, because the menu is made to fit a phone screen without scrolling, in both languages. */
 
 .xo-card {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 1rem;
+  gap: .875rem;
   width: 100%;
-  margin-top: 1rem;
-  padding: 1rem 1.25rem;
+  margin-top: .75rem;
+  padding: .5rem .9375rem;
   border: 2px solid var(--xo-ink);
   border-radius: .9rem .6rem 1rem .7rem;
   color: var(--xo-ink);
@@ -57,17 +57,16 @@
   background-color: var(--xo-paper);
   background-image: var(--xo-squares);
   background-size: 1.25rem 1.25rem;
-  box-shadow: .25rem .25rem 0 rgba(43, 42, 51, .35);
-  transform: rotate(-.6deg);
+  box-shadow: .1875rem .1875rem 0 rgba(43, 42, 51, .35);
+  transform: rotate(-.5deg);
   cursor: pointer;
   transition: transform .15s ease, box-shadow .15s ease;
 }
-.xo-card:hover { transform: rotate(0) translateY(-.125rem); box-shadow: .375rem .5rem 0 rgba(43, 42, 51, .35); }
-.xo-card-mark { display: inline-flex; gap: .25rem; font: 700 2rem/1 var(--xo-display); }
+.xo-card:hover { transform: rotate(0) translateY(-.125rem); box-shadow: .3125rem .4375rem 0 rgba(43, 42, 51, .35); }
+.xo-card-mark { display: inline-flex; gap: .25rem; font: 700 1.5rem/1.2 var(--xo-display); direction: ltr; } /* always "X O", also in Arabic */
 .xo-card-x { color: var(--xo-red); }
 .xo-card-o { color: var(--xo-blue); }
-.xo-card-title { display: block; font: 700 1.05rem/1.3 var(--xo-display); }
-.xo-card-description { display: block; margin-top: .2rem; font: 400 .875rem/1.5 var(--xo-body); color: var(--xo-muted); }
+.xo-card-title { font: 700 1rem/1.3 var(--xo-display); }
 .xo-card-arrow { font-size: 1.25rem; }
 
 /* The screen: a full page that covers the app */
@@ -189,6 +188,15 @@ body.xo-open { overflow: hidden; }
 .xo-strike-path.is-drawn { visibility: visible; animation: xo-draw .4s ease-out .15s forwards; }
 
 @keyframes xo-draw { to { stroke-dashoffset: 0; } }
+
+@media (max-width: 640px) and (max-height: 800px) {
+  .xo-card { margin-top: .5rem; }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .xo-card { padding-block: .3125rem; }
+  .xo-card-mark { font-size: 1.25rem; }
+  .xo-card-title { font-size: .9375rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .xo-card { transition: none; }

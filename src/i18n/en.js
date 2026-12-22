@@ -135,7 +135,6 @@ export const en = {
   "home.install": "Install app",
   "sound.label": "Sound",
   "xo.card.title": "X-O on paper",
-  "xo.card.description": "Three in a row, on squared paper.",
   "xo.screen.aria": "Tic-tac-toe",
   "xo.back": "Back to home",
   "xo.opponent.label": "Play against",

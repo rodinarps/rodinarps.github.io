@@ -10,6 +10,29 @@ const rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
 const screen = html.slice(html.indexOf('<section id="xo-screen"'), html.indexOf('<dialog id="settings-dialog"'));
 const card = /<button class="xo-card"[\s\S]*?<\/button>/.exec(html)[0];
 
+describe("the X-O entry keeps the menu on one screen", () => {
+  // The menu is made to fit a phone without scrolling, and Arabic (taller lines) needs more room than English.
+  // It was checked in a real browser at phone sizes from 320x568 to 412x915; these keep what that check relied on.
+  const main = read("src/styles/main.css");
+
+  it("is one slim line: a mark and a title, with no description that could wrap onto more lines", () => {
+    expect(card.match(/<span class="xo-card-title"/g)).toHaveLength(1);
+    expect(card).not.toContain("description");
+    expect(Object.keys(ar).some((key) => key.startsWith("xo.card.") && key !== "xo.card.title")).toBe(false);
+  });
+
+  it("is made smaller, and the menu gives up some air, on phones that are not tall", () => {
+    expect(main).toMatch(/@media \(max-width: 640px\) and \(max-height: 800px\) \{[^}]*\.home-screen \{ padding-top/);
+    expect(main).toMatch(/@media \(max-width: 640px\) and \(max-height: 700px\) \{[^}]*\.eyebrow \{ display: none/);
+    expect(rules).toMatch(/@media \(max-width: 640px\) and \(max-height: 800px\) \{\s*\.xo-card \{ margin-top/);
+    expect(rules).toMatch(/@media \(max-width: 640px\) and \(max-height: 700px\) \{\s*\.xo-card \{ padding-block/);
+  });
+
+  it("reads X O in both languages, because it is a mark and not a word", () => {
+    expect(/\.xo-card-mark\s*\{[^}]*direction:\s*ltr/.test(rules)).toBe(true);
+  });
+});
+
 describe("the X-O entry on the home screen", () => {
   it("is a real button inside the home screen, after the modes and before the links", () => {
     expect(card).toContain('id="open-xo"');
@@ -73,7 +96,8 @@ describe("the X-O page in the HTML", () => {
 
 describe("the notebook style", () => {
   it("measures in rem; pixels only for hairlines of 3px or less", () => {
-    const sizes = [...rules.matchAll(/(\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
+    // The widths and heights in media queries are conditions on the screen, not sizes of anything drawn.
+    const sizes = [...rules.replace(/@media[^{]*\{/g, "{").matchAll(/(\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
     expect(sizes.length).toBeGreaterThan(0);
     for (const size of sizes) expect(size).toBeLessThanOrEqual(3);
     expect(rules).toContain("rem");

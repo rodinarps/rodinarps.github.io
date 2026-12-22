@@ -135,7 +135,6 @@ export const ar = {
   "home.install": "تثبيت التطبيق",
   "sound.label": "الصوت",
   "xo.card.title": "X-O على الكراسة",
-  "xo.card.description": "ثلاث علامات في صف واحد، على ورق المربعات.",
   "xo.screen.aria": "لعبة إكس أو",
   "xo.back": "العودة إلى الرئيسية",
   "xo.opponent.label": "اللعب ضد",
