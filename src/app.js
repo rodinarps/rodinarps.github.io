@@ -35,8 +35,9 @@ export class App {
   sound;
   soundToggle;
   xo;
+  ultimate;
 
-  constructor(view, settingsDialog, historyView, history, preferencesStore, preferences, sound, soundToggle, xo) {
+  constructor(view, settingsDialog, historyView, history, preferencesStore, preferences, sound, soundToggle, xo, ultimate) {
     this.view = view;
     this.settingsDialog = settingsDialog;
     this.historyView = historyView;
@@ -47,6 +48,7 @@ export class App {
     this.sound = sound;
     this.soundToggle = soundToggle;
     this.xo = xo;
+    this.ultimate = ultimate;
   }
 
   start() {
@@ -63,6 +65,8 @@ export class App {
     this.soundToggle.render(this.sound.enabled);
     this.xo.bind({ onToggleSound: () => this.toggleSound() });
     this.xo.renderSound(this.sound.enabled);
+    this.ultimate.bind({ onToggleSound: () => this.toggleSound() });
+    this.ultimate.renderSound(this.sound.enabled);
     this.settingsDialog.onRejectedSubmit = () => this.sound.play("error");
     this.settingsDialog.onStep = (changed) => this.sound.play(stepCue(changed));
     this.historyView.bind({
@@ -85,6 +89,7 @@ export class App {
     this.view.setBanner(buildBanner(this.banner));
     this.view.refreshLanguage(this.match);
     this.xo.refreshLanguage();
+    this.ultimate.refreshLanguage();
     if (this.screen === "history") this.renderHistory();
   }
 
@@ -96,9 +101,10 @@ export class App {
     this.preferencesStore.save({ sound: enabled });
     this.soundToggle.render(enabled);
     this.xo.renderSound(enabled);
+    this.ultimate.renderSound(enabled);
     // Turning sound on answers with a tap, so the player hears that it works. Turning it off is silent by nature.
-    // The X-O screen has its own tap, in the wooden sound of that game.
-    if (enabled) this.sound.play(this.xo.isOpen ? "xo-tap" : "tap");
+    // The X-O screens have their own tap, in the wooden sound of those games.
+    if (enabled) this.sound.play(this.xo.isOpen || this.ultimate.isOpen ? "xo-tap" : "tap");
   }
 
   /** A message in the toast, with the sound that says whether it is good news ("success") or not ("error"). */

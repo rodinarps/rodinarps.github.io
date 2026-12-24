@@ -17,6 +17,7 @@ import {
   roundCue,
   soundFileName,
   stepCue,
+  ultimateMoveCues,
   xoEndCues,
   xoMarkCue,
 } from "../src/core/sounds.js";
@@ -140,6 +141,17 @@ describe("the sounds of X-O", () => {
     expect(xoEndCues("draw")).toEqual(["xo-draw"]);
   });
 
+  it("sounds a move of Ultimate X-O: the mark, then the pencil if it took a small board, or the ending if it ended the round", () => {
+    expect(ultimateMoveCues("x", null, null)).toEqual(["xo-x"]);
+    expect(ultimateMoveCues("o", "draw", null)).toEqual(["xo-o"]); // a drawn board has nothing to strike
+    expect(ultimateMoveCues("x", "x", null)).toEqual(["xo-x", "xo-strike"]);
+    expect(ultimateMoveCues("o", "o", null)).toEqual(["xo-o", "xo-strike"]);
+    // The move that ends the round gives one strike, not two: the ending has its own.
+    expect(ultimateMoveCues("x", "x", "win")).toEqual(["xo-x", "xo-strike", "xo-win"]);
+    expect(ultimateMoveCues("o", "o", "lose")).toEqual(["xo-o", "xo-strike", "xo-lose"]);
+    expect(ultimateMoveCues("x", "draw", "draw")).toEqual(["xo-x", "xo-draw"]);
+  });
+
   it("has its own group of cues, none of them shared with the rock-paper-scissors sounds", () => {
     const own = SOUND_CUE_IDS.filter((cue) => cue.startsWith("xo-"));
     expect(own).toHaveLength(10);
@@ -149,7 +161,7 @@ describe("the sounds of X-O", () => {
 });
 
 describe("every cue is used, and the game plays only cues that exist", () => {
-  const app = read("src/app.js") + read("src/ui/xoScreen.js");
+  const app = read("src/app.js") + read("src/ui/xoScreen.js") + read("src/ui/ultimateScreen.js");
 
   it("has no cue that nothing plays", () => {
     const quoted = [...app.matchAll(/"([a-z]+(?:-[a-z]+)*)"/g)].map((match) => match[1]).filter(isSoundCue);

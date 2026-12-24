@@ -2,6 +2,7 @@ import { App } from "./app.js";
 import { registerServiceWorker, setUpInstallButton } from "./pwa.js";
 import { getBrowserStorage } from "./storage/browserStorage.js";
 import { HistoryStore } from "./storage/historyStore.js";
+import { UltimateHistoryStore } from "./storage/ultimateHistoryStore.js";
 import { XoHistoryStore } from "./storage/xoHistoryStore.js";
 import { PreferencesStore } from "./storage/preferences.js";
 import { requireElement } from "./ui/dom.js";
@@ -12,6 +13,7 @@ import { blockSelection } from "./ui/noSelection.js";
 import { SettingsDialog } from "./ui/settingsDialog.js";
 import { bindTapSounds, SoundPlayer } from "./ui/sound.js";
 import { SoundToggle } from "./ui/soundToggle.js";
+import { UltimateScreen } from "./ui/ultimateScreen.js";
 import { XoScreen } from "./ui/xoScreen.js";
 import { GameView } from "./ui/view.js";
 
@@ -39,6 +41,7 @@ new App(
   sound,
   new SoundToggle(),
   new XoScreen({ sound, history: new XoHistoryStore(storage) }),
+  new UltimateScreen({ sound, history: new UltimateHistoryStore(storage) }),
 ).start();
 
 // The page is translated and drawn: show it (see public/early-language.js).

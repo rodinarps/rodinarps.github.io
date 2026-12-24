@@ -7,10 +7,12 @@ export const XO_HISTORY_STORAGE_KEY = "rodinarps:xo-history";
 export const MAX_STORED_XO_ROUNDS = 500;
 const EXPORT_APP_NAME = "RodinaRPS X-O";
 
-/** A backup of the other game has `matches`, not `games`, so it is not accepted here, and the reverse. */
+/** A backup of the rock-paper-scissors game has `matches`, not `games`, and one of another X-O game names its game: neither is accepted here. */
 function isXoHistoryDocument(value) {
   if (typeof value !== "object" || value === null) return false;
   const document = value;
+  // A file that says which game it belongs to must say this one: the three histories never mix.
+  if (document.app !== undefined && document.app !== EXPORT_APP_NAME) return false;
   return typeof document.version === "number" && Array.isArray(document.games);
 }
 

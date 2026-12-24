@@ -1,29 +1,27 @@
 import { MAX_IMPORT_BYTES, TOAST_DURATION_MS } from "../core/constants.js";
 import { xoEndCues, xoMarkCue } from "../core/sounds.js";
-import { XO_AI_DELAY_MS, XO_DIFFICULTIES, XoGame } from "../core/xo.js";
+import { XO_AI_DELAY_MS, XoGame } from "../core/xo.js";
 import { computeXoStats, createXoRecord, xoRecordBoard, xoRecordOutcome } from "../core/xoRecord.js";
 import { t } from "../i18n/index.js";
 import { DelayedAction } from "../utils/timers.js";
-import { make, requireElement } from "./dom.js";
+import { requireElement } from "./dom.js";
 import { downloadTextFile } from "./download.js";
-import { formatMatchDate, formatPercent, formatXoBackupFileName } from "./format.js";
+import { formatPercent, formatXoBackupFileName } from "./format.js";
 import { xoImportErrorMessage, xoImportMessage } from "./messages.js";
+import { renderHeat, renderLevels, renderRounds, roundSetup } from "./notebookHistory.js";
 import { SoundToggle } from "./soundToggle.js";
 import { createMark } from "./xoMarks.js";
 
 /** How far past the first and last cell of a winning line the pencil goes, in board units (the board is 300 wide). */
 const STRIKE_OVERSHOOT = 22;
-const MAX_LISTED_ROUNDS = 30;
 /** The sound that goes with each kind of notice on this screen (the wooden family, not the other game's bells). */
 const NOTICE_CUE = { success: "xo-saved", error: "xo-blocked" };
-const OUTCOME_LABEL = { win: "history.win", lose: "history.loss", draw: "history.tie", x: "xoh.result.x", o: "xoh.result.o" };
-const OUTCOME_TONE = { win: "win", lose: "lose", draw: "draw", x: "win", o: "lose" };
 
 /** The middle of a cell on the 300 by 300 board. */
-const centerOf = (cell) => ({ x: 50 + 100 * (cell % 3), y: 50 + 100 * Math.floor(cell / 3) });
+export const centerOf = (cell) => ({ x: 50 + 100 * (cell % 3), y: 50 + 100 * Math.floor(cell / 3) });
 
 /** The pencil line through a winning line: a little curved, so it looks drawn by hand. */
-function strikePath(line) {
+export function strikePath(line) {
   const from = centerOf(line[0]);
   const to = centerOf(line[2]);
   const length = Math.hypot(to.x - from.x, to.y - from.y);
@@ -381,77 +379,18 @@ export class XoScreen {
   }
 
   renderLevels(stats) {
-    requireElement("#xoh-levels").replaceChildren(
-      ...XO_DIFFICULTIES.map((level) => {
-        const { games, wins } = stats.levels[level];
-        const fill = make("span", "xo-level-fill");
-        fill.style.width = `${games === 0 ? 0 : (wins / games) * 100}%`;
-        const bar = make("span", "xo-level-bar");
-        bar.setAttribute("aria-hidden", "true");
-        bar.append(fill);
-
-        const row = make("li", "xo-level-row");
-        row.append(
-          make("span", "xo-level-name", t(`difficulty.${level}`)),
-          bar,
-          make("span", "xo-level-meta", t("xoh.levelMeta", { games, rate: formatPercent(wins, games) })),
-        );
-        return row;
-      }),
-    );
+    renderLevels(requireElement("#xoh-levels"), stats.levels);
   }
 
-  /** The nine cells, shaded by how often the person put an X there. */
   renderHeat(stats) {
-    const most = Math.max(...stats.cells);
-    requireElement("#xoh-heat").replaceChildren(
-      ...stats.cells.map((count, index) => {
-        const cell = make("div", "xo-heat-cell", String(count));
-        cell.dataset.level = String(count === 0 ? 0 : Math.max(1, Math.ceil((count / most) * 4)));
-        cell.setAttribute("aria-label", t("xoh.cellTimes", { row: Math.floor(index / 3) + 1, col: (index % 3) + 1, count }));
-        return cell;
-      }),
-    );
+    renderHeat(requireElement("#xoh-heat"), stats.cells);
   }
 
   renderRounds(records) {
-    const newestFirst = records.slice(-MAX_LISTED_ROUNDS).reverse();
-    const list = requireElement("#xoh-list");
-    const empty = requireElement("#xoh-empty");
-    const note = requireElement("#xoh-list-note");
-
-    list.replaceChildren(...newestFirst.map(roundRow));
-    list.hidden = records.length === 0;
-    empty.textContent = t("xoh.empty");
-    empty.hidden = records.length > 0;
-
-    const hasMore = records.length > newestFirst.length;
-    note.hidden = !hasMore;
-    if (hasMore) note.textContent = t("xoh.latest", { shown: newestFirst.length, total: records.length });
+    renderRounds(
+      { list: requireElement("#xoh-list"), empty: requireElement("#xoh-empty"), note: requireElement("#xoh-list-note") },
+      records,
+      (record) => ({ cells: xoRecordBoard(record), setup: roundSetup(record), outcome: xoRecordOutcome(record) }),
+    );
   }
-}
-
-/** One saved round: the board it ended on, who it was against and when, and how it ended. */
-function roundRow(record) {
-  const outcome = xoRecordOutcome(record);
-
-  const mini = make("div", "xo-mini");
-  mini.setAttribute("aria-hidden", "true");
-  for (const mark of xoRecordBoard(record)) {
-    const cell = make("span", "", mark ? mark.toUpperCase() : "");
-    if (mark) cell.dataset.mark = mark;
-    mini.append(cell);
-  }
-
-  const setup =
-    record.opponent === "ai" ? t("xoh.row.computer", { level: t(`difficulty.${record.difficulty}`) }) : t("xoh.row.human");
-  const info = make("div", "xo-game-info");
-  info.append(make("span", "xo-game-setup", setup), make("span", "xo-game-date", formatMatchDate(record.playedAt)));
-
-  const badge = make("span", "xo-badge", t(OUTCOME_LABEL[outcome]));
-  badge.dataset.tone = OUTCOME_TONE[outcome];
-
-  const row = make("li", "xo-game-row");
-  row.append(mini, info, badge);
-  return row;
 }

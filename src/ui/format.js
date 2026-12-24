@@ -34,6 +34,11 @@ export function formatXoBackupFileName(date = new Date()) {
   return formatBackupFileName(date).replace("rodinarps-history-", "rodinarps-xo-history-");
 }
 
+/** "rodinarps-ultimate-history-2026-11-18.json" */
+export function formatUltimateBackupFileName(date = new Date()) {
+  return formatBackupFileName(date).replace("rodinarps-history-", "rodinarps-ultimate-history-");
+}
+
 /** "rodinarps-history-2026-11-18.json" */
 export function formatBackupFileName(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, "0");

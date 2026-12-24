@@ -90,6 +90,11 @@ export function xoImportErrorMessage(error) {
   return error instanceof HistoryImportError ? t(XO_IMPORT_ERROR_TEXT[error.code]) : t("msg.importFailed");
 }
 
+/** The same for the Ultimate X-O history: only the wording of "this is not a backup of it" is its own. */
+export function ultimateImportErrorMessage(error) {
+  return error instanceof HistoryImportError && error.code === "invalid-file" ? t("uxh.import.invalidFile") : xoImportErrorMessage(error);
+}
+
 export function importErrorMessage(error) {
   return error instanceof HistoryImportError ? t(IMPORT_ERROR_TEXT[error.code]) : t("msg.importFailed");
 }

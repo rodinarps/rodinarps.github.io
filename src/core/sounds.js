@@ -162,6 +162,19 @@ export function xoMarkCue(mark) {
 }
 
 /**
+ * The cues of one move of Ultimate X-O: the mark being drawn, then (if the move took a small board) the pencil
+ * striking it, or (if the move ended the round) the same ending as ordinary X-O. `boardResult` is what the move
+ * made of its small board ("x", "o", "draw", or `null` if it is still open) and `outcome` how the round ended for the
+ * person ("win", "lose", "draw", or `null` while it goes on). One strike is enough when the move also ends the round.
+ */
+export function ultimateMoveCues(mark, boardResult, outcome) {
+  const cues = [xoMarkCue(mark)];
+  if (outcome !== null) cues.push(...xoEndCues(outcome));
+  else if (boardResult === "x" || boardResult === "o") cues.push("xo-strike");
+  return cues;
+}
+
+/**
  * The cues that close a round of X-O, for the outcome as the person at the screen sees it ("win", "lose" or
  * "draw"). A line was made, so the pencil strikes it first; a draw has no line to strike.
  */

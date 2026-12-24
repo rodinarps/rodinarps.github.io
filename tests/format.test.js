@@ -6,10 +6,11 @@ import {
   formatMatchDate,
   formatPercent,
   formatTimeLeft,
+  formatUltimateBackupFileName,
   formatXoBackupFileName,
 } from "../src/ui/format.js";
 import { HistoryImportError } from "../src/storage/historyStore.js";
-import { buildBanner, finalBanner, importMessage, roundBanner, xoImportErrorMessage, xoImportMessage } from "../src/ui/messages.js";
+import { buildBanner, finalBanner, importMessage, roundBanner, ultimateImportErrorMessage, xoImportErrorMessage, xoImportMessage } from "../src/ui/messages.js";
 
 describe("in English", () => {
   beforeEach(() => setLanguage("en"));
@@ -114,6 +115,19 @@ describe("language independent helpers", () => {
 
   it("names the backup files of the X-O history apart from the other game's", () => {
     expect(formatXoBackupFileName(new Date(2026, 10, 8))).toBe("rodinarps-xo-history-2026-11-08.json");
+  });
+
+  it("names the backup files of the Ultimate X-O history apart from the others", () => {
+    expect(formatUltimateBackupFileName(new Date(2026, 10, 8))).toBe("rodinarps-ultimate-history-2026-11-08.json");
+  });
+
+  it("words the Ultimate X-O import errors with its own name, and the others as for X-O", () => {
+    setLanguage("en");
+    expect(ultimateImportErrorMessage(new HistoryImportError("invalid-file"))).toBe("This file is not a backup of the Ultimate X-O history.");
+    expect(ultimateImportErrorMessage(new HistoryImportError("save-failed"))).toBe(xoImportErrorMessage(new HistoryImportError("save-failed")));
+    expect(ultimateImportErrorMessage(new Error("other"))).toBe("Couldn't read that file.");
+    setLanguage("ar");
+    expect(ultimateImportErrorMessage(new HistoryImportError("invalid-file"))).toBe("هذا الملف ليس نسخة احتياطية لسجل X-O الفائقة.");
   });
 
   it("words the X-O import messages in rounds, in both languages", () => {

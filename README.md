@@ -10,7 +10,7 @@ Plain JavaScript and CSS: no framework, no build step, no tracking.
 - **Three game modes:** Time (1–60 minutes), Rounds (1–100) and Free Play.
 - **Four difficulty levels:** Easy, Medium, Hard and Extreme.
 - **Arabic and English**, with a right-to-left layout.
-- **A second game, X-O (tic-tac-toe)**, on its own notebook-style screen with its own look and sounds (see [X-O](#x-o)).
+- **A second and a third game, X-O and Ultimate X-O (tic-tac-toe)**, on their own notebook-style screens with their own look and sounds (see [X-O](#x-o) and [Ultimate X-O](#ultimate-x-o)).
 - **Match history:** totals, win rate, favorite moves, and backup export / import.
 - **Sound effects** for every moment that needs one (see [Sound](#sound)), with a button to turn them off.
 - **Works offline** and installs like an app.
@@ -67,6 +67,37 @@ and its own sounds, so it does not feel like a copy of the first game.
   readers stay on the page), `Escape` goes back, and every cell is a labelled button ("Row 1, column 2: X").
 - It follows the language and the sound button, works offline, and needs nothing from outside: its handwriting font
   (Lemonada) is bundled with its license, like the other fonts.
+
+## Ultimate X-O
+
+The version of X-O in which every cell of the board holds a small X-O board of its own: nine boards of nine cells, 81
+in all. It has its own card on the home screen, next to the classic X-O, and the same notebook page, wooden sounds,
+language and sound buttons.
+
+- **The rules.** The cell you play in a small board decides which small board your opponent must play in next. If that
+  board is already decided (won, or full), they may play in any open board. Three in a row wins a small board, and a
+  small board that fills up with no line is a draw and belongs to nobody. Three small boards in a row win the game, and a
+  drawn board breaks the line for both sides. The board where the next move must go is shaded (strongly when it is
+  forced, lightly on every open board when the choice is free), the last move is marked, and a won board is covered by
+  a big mark with its cells faded. Only the cells that can be played are reached with the Tab key.
+- **Against the computer** at the same four levels, or two players on the same device. The game is far too big to solve
+  (ordinary X-O is solved, so Extreme can never be beaten there; this one cannot be), so the levels differ in how far the
+  computer looks ahead, and they are **measured by playing them against each other**: *Easy* plays any allowed move;
+  *Medium* wins the game or a small board when it can and blocks a small board you were about to take; *Hard* looks two
+  moves ahead (its own and your answer), except that one move in five is a Medium move, so it never overlooks an
+  obvious win; *Extreme* looks four moves ahead and thinks for a fraction of a second. In 40-game tournaments, with
+  each side playing first in turn, Medium scored 0.93 against Easy, Hard 0.78 against Medium and Extreme 0.88 against
+  Hard (`tests/ultimateAi.test.js` plays the same kind of games, with fixed random numbers, and fails if a level stops
+  beating the one below it).
+- **A history of its own**, apart from the other two (the "History" button on its page), with the same export, import
+  and clear. A round is saved as who started and the cells played in order, two digits each (the small board, then the
+  cell in it), and every record is replayed, move by move under the rule of where each move had to go, when it is read:
+  a file edited by hand is refused. The page shows your rounds, wins, losses and win rate against the computer, your best
+  winning streak, the small boards you won, lost and drew, the results at each level, a board shaded by where in a small
+  board you put your X, and the latest rounds with the result on the big board. A backup of one game is refused by the
+  other two.
+- **Sound.** No new files: the marks are the X-O ones, taking a small board is the pencil strike, and the end of a round
+  is the same win, loss or draw.
 
 ## Sound
 
@@ -146,10 +177,10 @@ index.html            the page
 sw.js                 offline support
 manifest.webmanifest  makes the game installable
 src/
-  core/               game rules (including xo.js, X-O and its computer opponent) and the sound catalogue; no page code, fully tested
-  ui/                 everything that touches the page (xoScreen.js is the X-O page, with its history)
+  core/               game rules (xo.js is X-O and its computer, ultimate*.js is Ultimate X-O: position, game, computer and saved records) and the sound catalogue; no page code, fully tested
+  ui/                 everything that touches the page (xoScreen.js and ultimateScreen.js are the two X-O pages, with their histories)
   i18n/               Arabic and English text
-  storage/            saved history (one store for each game) and preferences
+  storage/            saved history (one store for each of the three games) and preferences
   styles/main.css     all the styling
   assets/sounds/      the sound effects (generated by tools/generate-sounds.js)
 tools/                sound generator and loudness meter (not published with the game)

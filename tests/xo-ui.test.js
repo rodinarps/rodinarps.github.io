@@ -15,16 +15,23 @@ describe("the X-O entry keeps the menu on one screen", () => {
   // It was checked in a real browser at phone sizes from 320x568 to 412x915; these keep what that check relied on.
   const main = read("src/styles/main.css");
 
-  it("is one slim line: a mark and a title, with no description that could wrap onto more lines", () => {
-    expect(card.match(/<span class="xo-card-title"/g)).toHaveLength(1);
-    expect(card).not.toContain("description");
-    expect(Object.keys(ar).some((key) => key.startsWith("xo.card.") && key !== "xo.card.title")).toBe(false);
+  it("is two slim cards side by side, each a mark and a short title, with no description that could wrap onto more lines", () => {
+    const cards = [...html.matchAll(/<button class="xo-card"[\s\S]*?<\/button>/g)].map((match) => match[0]);
+    expect(cards).toHaveLength(2);
+    expect(html).toMatch(/<div class="xo-cards">\s*<button class="xo-card" id="open-xo"[\s\S]*<button class="xo-card" id="open-ux"[\s\S]*<\/div>/);
+    for (const entry of cards) {
+      expect(entry.match(/<span class="xo-card-title"/g)).toHaveLength(1);
+      expect(entry).not.toContain("description");
+      expect(entry).toMatch(/aria-label="[^"]+" data-i18n-aria-label="[a-z]+\.card\.aria"/);
+    }
+    const cardKeys = Object.keys(ar).filter((key) => /^(xo|ux)\.card\./.test(key));
+    expect(cardKeys.sort()).toEqual(["ux.card.aria", "ux.card.title", "xo.card.aria", "xo.card.title"]);
   });
 
-  it("is made smaller, and the menu gives up some air, on phones that are not tall", () => {
+  it("are made smaller, and the menu gives up some air, on phones that are not tall", () => {
     expect(main).toMatch(/@media \(max-width: 640px\) and \(max-height: 800px\) \{[^}]*\.home-screen \{ padding-top/);
     expect(main).toMatch(/@media \(max-width: 640px\) and \(max-height: 700px\) \{[^}]*\.eyebrow \{ display: none/);
-    expect(rules).toMatch(/@media \(max-width: 640px\) and \(max-height: 800px\) \{\s*\.xo-card \{ margin-top/);
+    expect(rules).toMatch(/@media \(max-width: 640px\) and \(max-height: 800px\) \{\s*\.xo-cards \{ margin-top/);
     expect(rules).toMatch(/@media \(max-width: 640px\) and \(max-height: 700px\) \{\s*\.xo-card \{ padding-block/);
   });
 
