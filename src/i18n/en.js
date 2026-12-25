@@ -139,6 +139,7 @@ export const en = {
   "xo.screen.aria": "Tic-tac-toe",
   "xo.back": "Back to home",
   "xo.opponent.label": "Play against",
+  "xo.difficulty.label": "Difficulty",
   "xo.opponent.ai": "Computer",
   "xo.opponent.human": "Another player",
   "xo.score.you": "You (X)",

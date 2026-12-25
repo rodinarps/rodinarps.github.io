@@ -139,6 +139,7 @@ export const ar = {
   "xo.screen.aria": "لعبة إكس أو",
   "xo.back": "العودة إلى الرئيسية",
   "xo.opponent.label": "اللعب ضد",
+  "xo.difficulty.label": "الصعوبة",
   "xo.opponent.ai": "الكمبيوتر",
   "xo.opponent.human": "لاعب آخر",
   "xo.score.you": "أنت (X)",
