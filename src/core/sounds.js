@@ -4,7 +4,7 @@ import { LOW_TIME_THRESHOLD_SECONDS } from "./constants.js";
  * The sound design of the game: which sound belongs to which event, and why.
  * No page code here, so the choices below are fully tested (tests/sounds.test.js, tests/sound-files.test.js).
  *
- * The rules the sounds follow (the references are listed in README.md):
+ * The rules the sounds follow (the references are listed in ARCHITECTURE.md):
  *
  * 1. A sound is played only when it tells the player something: a result, a change of state, a warning, a
  *    confirmation. Pure decoration is left out, and every sound is also shown on screen, so nothing is

@@ -42,7 +42,7 @@ jobs:
         # If you add a new top-level file or folder to the game, add it to this list (tests/deploy.test.js checks it).
         run: |
           mkdir _site
-          cp -r index.html sw.js manifest.webmanifest favicon.svg early-language.js needs-server.js icons licenses src _site/
+          cp -r index.html sw.js manifest.webmanifest favicon.svg early-language.js needs-server.js icons Notice src _site/
       - name: Set up Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload artifact

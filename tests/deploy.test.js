@@ -20,7 +20,7 @@ describe("publishing to GitHub Pages", () => {
   });
 
   it("copies everything the game stores for offline use, the worker itself and the license texts", () => {
-    for (const name of new Set([...storedTopLevel, "sw.js", "licenses"])) expect(copied, name).toContain(name);
+    for (const name of new Set([...storedTopLevel, "sw.js", "Notice"])) expect(copied, name).toContain(name);
   });
 
   it("only copies things that exist, and keeps the tests and tooling out of the website", () => {

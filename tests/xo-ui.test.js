@@ -115,8 +115,8 @@ describe("the notebook style", () => {
     expect(urls).toHaveLength(2);
     for (const url of urls) expect(existsSync(new URL(`../src/styles/${url}`, import.meta.url)), url).toBe(true);
 
-    expect(read("licenses/Lemonada-OFL.txt")).toContain("SIL OPEN FONT LICENSE");
-    expect(read("THIRD_PARTY_NOTICES.md")).toContain("Lemonada");
+    expect(read("Notice/Lemonada-OFL.txt")).toContain("SIL OPEN FONT LICENSE");
+    expect(read("Notice/README.md")).toContain("Lemonada");
   });
 
   it("draws the board the same way in both languages, so the line that strikes a win always meets its cells", () => {

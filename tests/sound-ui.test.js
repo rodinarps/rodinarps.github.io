@@ -53,24 +53,24 @@ describe("the sounds follow the digital-sovereignty rule", () => {
   });
 
   it("come with their license, listed with the others", () => {
-    expect(existsSync(new URL("../licenses/Sound-effects-MIT.txt", import.meta.url))).toBe(true);
-    const license = read("licenses/Sound-effects-MIT.txt");
+    expect(existsSync(new URL("../Notice/Sound-effects-MIT.txt", import.meta.url))).toBe(true);
+    const license = read("Notice/Sound-effects-MIT.txt");
     expect(license).toContain("Permission is hereby granted");
     expect(license).toContain("tools/generate-sounds.js");
 
-    const notices = read("THIRD_PARTY_NOTICES.md");
+    const notices = read("Notice/README.md");
     expect(notices).toContain("src/assets/sounds/");
-    expect(notices).toContain("licenses/Sound-effects-MIT.txt");
+    expect(notices).toContain("Sound-effects-MIT.txt");
   });
 
   it("can be regenerated: the generator the license points to exists", () => {
     expect(existsSync(new URL("../tools/generate-sounds.js", import.meta.url))).toBe(true);
   });
 
-  it("are documented: the README states the loudness levels the tests enforce", () => {
-    const readme = read("README.md");
+  it("are documented: ARCHITECTURE.md states the loudness levels the tests enforce", () => {
+    const documentation = read("ARCHITECTURE.md");
     for (const level of ["ui", "notice", "result", "milestone"]) {
-      expect(readme, level).toContain(`\u2212${Math.abs(SOUND_LEVELS[level])}`);
+      expect(documentation, level).toContain(`\u2212${Math.abs(SOUND_LEVELS[level])}`);
     }
   });
 });

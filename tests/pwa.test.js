@@ -93,7 +93,7 @@ describe("service worker file list", () => {
 
   it("does not store the worker itself or the license texts", () => {
     expect(listed).not.toContain("./sw.js");
-    expect(listed.some((url) => url.startsWith("./licenses/"))).toBe(false);
+    expect(listed.some((url) => url.startsWith("./Notice/"))).toBe(false);
   });
 });
 

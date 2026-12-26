@@ -3,7 +3,7 @@
  *
  * - Twemoji graphics (rock, paper, scissors, party, skull, handshake, trophy): CC BY 4.0, Twitter, Inc. and other contributors.
  * - Lucide icons (all the others): lucide-static v1.73.0, ISC license.
- * The full license texts are in licenses/ and THIRD_PARTY_NOTICES.md.
+ * The full license texts are in Notice/.
  *
  * To change an icon, edit its entry here. The `xmlns` attribute is left out on purpose:
  * it is only needed in stand-alone .svg files, not in SVG written inside a page.
