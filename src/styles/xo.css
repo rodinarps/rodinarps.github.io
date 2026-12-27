@@ -182,8 +182,10 @@ body.xo-open { overflow: hidden; }
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
-.xo-mark path { animation: xo-draw .28s ease-out forwards; }
-.xo-mark path:nth-child(2) { animation-delay: .2s; }
+/* The pen takes as long as the pencil sounds: X is two strokes of .24 s with the hand lifting between them, O is one of .42 s. */
+.xo-mark path { animation: xo-draw .24s ease-out forwards; }
+.xo-mark-x path:nth-child(2) { animation-delay: .28s; }
+.xo-mark-o path { animation-duration: .42s; }
 .xo-strike-path { color: var(--xo-red); opacity: .9; visibility: hidden; }
 .xo-strike-path.is-drawn { visibility: visible; animation: xo-draw .4s ease-out .15s forwards; }
 
@@ -225,6 +227,13 @@ body.xo-open { overflow: hidden; }
 }
 .xo-button-primary { color: var(--xo-paper); background: var(--xo-ink); }
 .xo-button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Things that cannot be done now (during a round: changing the opponent or the level, starting another round, opening the history) stay in sight but dimmed; pressing one answers with the refusal sound. */
+.xo-chip[aria-disabled="true"],
+.xo-button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+
+/* The line under the result that says the board is about to be cleaned. It keeps its room, so nothing moves when it appears. */
+.xo-hint { min-height: 1.2rem; margin: -.375rem 0 0; text-align: center; font-size: .8rem; color: var(--xo-muted); }
 
 /* The history page */
 

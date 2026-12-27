@@ -76,6 +76,7 @@ const PRECACHE_URLS = [
   "./src/core/ultimateRecord.js",
   "./src/core/xo.js",
   "./src/core/xoRecord.js",
+  "./src/core/xoSession.js",
   "./src/i18n/ar.js",
   "./src/i18n/en.js",
   "./src/i18n/index.js",

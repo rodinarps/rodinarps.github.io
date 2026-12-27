@@ -1,9 +1,10 @@
 import { MAX_IMPORT_BYTES, TOAST_DURATION_MS } from "../core/constants.js";
-import { ultimateMoveCues } from "../core/sounds.js";
+import { ultimateMoveCues, xoSittingCues } from "../core/sounds.js";
 import { XO_AI_DELAY_MS } from "../core/xo.js";
 import { UltimateGame } from "../core/ultimate.js";
 import { legalMoves } from "../core/ultimatePosition.js";
 import { computeUltimateStats, createUltimateRecord, ultimateRecordOutcome, ultimateRecordOwners } from "../core/ultimateRecord.js";
+import { XO_NEXT_ROUND_DELAY_MS, XO_SITTING_END_DELAY_MS, sittingControls, sittingOutcome } from "../core/xoSession.js";
 import { t } from "../i18n/index.js";
 import { DelayedAction } from "../utils/timers.js";
 import { make, requireElement } from "./dom.js";
@@ -71,6 +72,15 @@ export class UltimateScreen {
   soundToggle = new SoundToggle("#ux-sound-toggle");
   aiTimer = new DelayedAction();
   toastTimer = new DelayedAction();
+  nextRoundTimer = new DelayedAction();
+  endTimer = new DelayedAction();
+  hint = requireElement("#ux-hint");
+  endButton = requireElement("#ux-end");
+  newRoundButton = requireElement("#ux-new-round");
+  /** True while a finished round waits on the board to be cleaned for the next one. */
+  waitingForNextRound = false;
+  /** True while the result of the whole sitting is on screen, after "End game". */
+  ended = false;
   /** The small boards (9 elements) and the cells (81 buttons, in the order of their names), built by `bind`. */
   smalls = [];
   cells = [];
@@ -115,8 +125,8 @@ export class UltimateScreen {
 
     this.opener.addEventListener("click", () => this.open());
     this.backButton.addEventListener("click", () => this.goBack());
-    requireElement("#ux-home").addEventListener("click", () => this.close());
-    requireElement("#ux-new-round").addEventListener("click", () => this.newRound());
+    this.endButton.addEventListener("click", () => this.endGame());
+    this.newRoundButton.addEventListener("click", () => this.onNewRoundButton());
     this.historyOpener.addEventListener("click", () => this.showHistory());
     this.soundToggle.bind(onToggleSound);
 
@@ -169,10 +179,16 @@ export class UltimateScreen {
     this.scheduleAi();
   }
 
+  /** Leaves the page for the home screen. The sitting is over, so the next visit starts with an empty score. */
   close() {
     this.aiTimer.cancel();
+    this.nextRoundTimer.cancel();
+    this.endTimer.cancel();
     this.toastTimer.cancel();
     this.toast.classList.remove("visible");
+    this.waitingForNextRound = false;
+    this.ended = false;
+    this.game = new UltimateGame({ opponent: this.game.opponent, difficulty: this.game.difficulty, random: this.random });
     this.screen.hidden = true;
     this.shell.inert = false;
     document.body.classList.remove("xo-open");
@@ -181,20 +197,31 @@ export class UltimateScreen {
     this.opener.focus({ preventScroll: true });
   }
 
-  /** Back one step: from the history to the game, from the game to the home screen. */
+  /** Back one step: from the history to the game, and from the game the game is ended (see `endGame`). */
   goBack() {
     if (this.view === "history") {
-      this.sound.play("xo-tap");
       this.setView("game");
       this.historyOpener.focus({ preventScroll: true });
-      this.scheduleAi();
+      // The finished round that was on the board has waited long enough: it is cleaned now.
+      if (this.game.status !== "playing") {
+        this.startNextRound();
+      } else {
+        this.sound.play("xo-tap");
+        this.scheduleAi();
+      }
     } else {
-      this.close();
+      this.endGame();
     }
   }
 
   showHistory() {
+    if (!this.controls().history) {
+      this.refuse();
+      return;
+    }
     this.aiTimer.cancel(); // the computer waits while the history is on screen
+    this.nextRoundTimer.cancel();
+    this.waitingForNextRound = false;
     this.sound.play("xo-new");
     this.setView("history");
     this.historyTitle.focus();
@@ -211,23 +238,41 @@ export class UltimateScreen {
 
   // Playing
 
+  /** What can be done now: during a round only "End game" (see core/xoSession.js). */
+  controls() {
+    return sittingControls({ moves: this.game.moves.length, status: this.game.status, ended: this.ended });
+  }
+
+  /** A press on something that cannot be done now answers with the refusal sound. */
+  refuse() {
+    this.sound.play("xo-blocked");
+  }
+
   onCell(index) {
+    if (this.ended) {
+      this.refuse();
+      return;
+    }
     const result = this.game.place(index);
     if (!result.ok) {
-      this.sound.play("xo-blocked"); // a taken cell, the wrong board, a finished round, or the computer's turn
+      this.refuse(); // a taken cell, the wrong board, a finished round, or the computer's turn
       return;
     }
     this.afterMove(result);
   }
 
-  /** What follows any move, the person's or the computer's: its sounds, the screen, the next move. */
+  /** What follows any move, the person's or the computer's: its sounds, the screen, the next move or the cleaning. */
   afterMove(result) {
-    const outcome = result.finished ? this.game.outcome() : null;
-    const soundLength = this.sound.playSequence(ultimateMoveCues(result.mark, result.boardResult, outcome));
+    if (result.finished) this.waitingForNextRound = true;
+    const soundLength = this.sound.playSequence(ultimateMoveCues(result.mark, result.boardResult, result.finished ? this.game.outcome() : null));
     this.render();
 
-    if (result.finished) this.saveRound(soundLength);
-    else this.scheduleAi();
+    if (result.finished) {
+      this.saveRound(soundLength);
+      this.nextRoundTimer.schedule(() => this.startNextRound(), XO_NEXT_ROUND_DELAY_MS);
+    } else {
+      this.scheduleAi();
+    }
   }
 
   scheduleAi() {
@@ -238,8 +283,16 @@ export class UltimateScreen {
     }, XO_AI_DELAY_MS);
   }
 
-  newRound() {
+  /** The finished round has stayed on the board long enough: the board is cleaned and the next round begins. */
+  startNextRound() {
+    if (this.ended || this.view !== "game" || !this.isOpen) return;
+    this.beginRound();
+  }
+
+  beginRound() {
     this.aiTimer.cancel();
+    this.nextRoundTimer.cancel();
+    this.waitingForNextRound = false;
     this.game.newRound();
     this.sound.stopAll();
     this.sound.play("xo-new");
@@ -247,20 +300,66 @@ export class UltimateScreen {
     this.scheduleAi();
   }
 
+  /** The "New round" button skips the wait after a round has finished. It does nothing while a round is on. */
+  onNewRoundButton() {
+    if (!this.controls().newRound) {
+      this.refuse();
+      return;
+    }
+    this.beginRound();
+  }
+
   /** Changing the opponent starts a new sitting: the scores of one opponent do not carry over to another. */
   setOpponent(opponent) {
+    if (!this.controls().settings) {
+      this.refuse();
+      return;
+    }
     this.sound.play("xo-tap");
     if (opponent === this.game.opponent) return;
     this.aiTimer.cancel();
+    this.nextRoundTimer.cancel();
+    this.waitingForNextRound = false;
     this.game = new UltimateGame({ opponent, difficulty: this.game.difficulty, random: this.random });
     this.render();
   }
 
-  /** The new level applies from the computer's next move; the round and the scores go on. */
+  /** The new level applies from the computer's next move, between rounds; the scores go on. */
   setDifficulty(difficulty) {
+    if (!this.controls().settings) {
+      this.refuse();
+      return;
+    }
     this.sound.play("xo-tap");
     this.game.setDifficulty(difficulty);
     this.render();
+  }
+
+  /**
+   * "End game": the way to stop playing. If a round is on it asks first, and that round does not count. The result of
+   * the whole sitting is shown for a few seconds (pressing the button again leaves at once), and then the page closes.
+   * Leaving without having finished a round is quiet and immediate: there is nothing to show.
+   */
+  endGame() {
+    if (this.ended) {
+      this.close();
+      return;
+    }
+    if (this.controls().roundOn && !this.confirm(t("xo.confirmEnd"))) return;
+
+    this.aiTimer.cancel();
+    this.nextRoundTimer.cancel();
+    this.waitingForNextRound = false;
+    const outcome = sittingOutcome({ opponent: this.game.opponent, scores: this.game.scores });
+    if (outcome === null) {
+      this.close();
+      return;
+    }
+    this.ended = true;
+    this.sound.stopAll();
+    this.sound.playSequence(xoSittingCues(outcome));
+    this.render();
+    this.endTimer.schedule(() => this.close(), XO_SITTING_END_DELAY_MS);
   }
 
   // The history
@@ -331,6 +430,13 @@ export class UltimateScreen {
     for (const button of this.difficultyButtons) button.setAttribute("aria-pressed", String(button.dataset.difficulty === game.difficulty));
     this.difficultyGroup.hidden = !againstComputer;
 
+    // What cannot be done now stays in sight but dimmed, and answers a press with the refusal sound.
+    const controls = this.controls();
+    for (const button of [...this.opponentButtons, ...this.difficultyButtons]) button.setAttribute("aria-disabled", String(!controls.settings));
+    this.historyOpener.setAttribute("aria-disabled", String(!controls.history));
+    this.newRoundButton.setAttribute("aria-disabled", String(!controls.newRound));
+    this.hint.textContent = this.waitingForNextRound && !this.ended ? t("xo.nextSoon") : "";
+
     requireElement("#ux-label-x").textContent = t(againstComputer ? "xo.score.you" : "xo.score.x");
     requireElement("#ux-label-o").textContent = t(againstComputer ? "xo.score.computer" : "xo.score.o");
     requireElement("#ux-label-draws").textContent = t("xo.score.draws");
@@ -342,15 +448,30 @@ export class UltimateScreen {
     this.status.textContent = text;
     this.status.dataset.tone = tone;
 
-    const locked = game.status !== "playing" || game.isAiTurn();
+    const locked = game.status !== "playing" || game.isAiTurn() || this.ended;
     const allowed = locked ? new Set() : new Set(legalMoves(game.position));
     this.smalls.forEach((small, board) => this.renderBoard(small, board, locked));
     this.cells.forEach((cell, index) => this.renderCell(cell, index, allowed));
     this.renderStrike();
   }
 
+  /** The result of the whole sitting, shown after "End game". */
+  sittingLine() {
+    const { scores, opponent } = this.game;
+    const outcome = sittingOutcome({ opponent, scores });
+    if (outcome === "draw") return { text: t("xo.end.draw", { x: scores.x, o: scores.o }), tone: "draw" };
+    if (opponent === "human") {
+      const winner = outcome === "x" ? "x" : "o";
+      const text = t("xo.end.winner", { mark: winner.toUpperCase(), mine: scores[winner], theirs: scores[winner === "x" ? "o" : "x"] });
+      return { text, tone: "win" };
+    }
+    const text = t(outcome === "win" ? "xo.end.win" : "xo.end.lose", { mine: scores.x, theirs: scores.o });
+    return { text, tone: outcome === "win" ? "win" : "lose" };
+  }
+
   statusLine() {
     const { game } = this;
+    if (this.ended) return this.sittingLine();
     if (game.status === "draw") return { text: t("xo.status.draw"), tone: "draw" };
     if (game.status === "won") {
       if (game.opponent === "human") return { text: t("xo.status.winner", { mark: game.winner.mark.toUpperCase() }), tone: "win" };

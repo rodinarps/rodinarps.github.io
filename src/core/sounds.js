@@ -4,7 +4,7 @@ import { LOW_TIME_THRESHOLD_SECONDS } from "./constants.js";
  * The sound design of the game: which sound belongs to which event, and why.
  * No page code here, so the choices below are fully tested (tests/sounds.test.js, tests/sound-files.test.js).
  *
- * The rules the sounds follow (the references are listed in ARCHITECTURE.md):
+ * The rules the sounds follow (the references are listed in README.md):
  *
  * 1. A sound is played only when it tells the player something: a result, a change of state, a warning, a
  *    confirmation. Pure decoration is left out, and every sound is also shown on screen, so nothing is
@@ -68,10 +68,11 @@ export const SOUND_CUES = {
   success: { group: "notice", level: "notice", maxMs: 450, event: "A backup is saved or imported, history cleared, the app is installed" },
   error: { group: "notice", level: "notice", maxMs: 450, event: "Something failed or was refused (also a + or - button at its limit)" },
 
-  // The X-O game has a sound identity of its own: wood and plucked strings (kalimba), where the other game has
-  // mallets and bells, and notes built on G and E instead of C. The rules above apply to it in the same way.
-  "xo-x": { group: "xo-mark", level: "notice", maxMs: 300, event: "X is drawn: two low strokes" },
-  "xo-o": { group: "xo-mark", level: "notice", maxMs: 300, event: "O is drawn: one higher, rounder stroke" },
+  // The X-O games have a sound identity of their own: a student drawing on a notebook (pencil strokes, a page
+  // turning, a pencil tapped on the desk) and plucked strings (kalimba) for the results, where the other game has
+  // mallets and bells, and notes built on G and E instead of C. The rules above apply to them in the same way.
+  "xo-x": { group: "xo-mark", level: "notice", maxMs: 600, event: "X is drawn: two strokes of a pencil" },
+  "xo-o": { group: "xo-mark", level: "notice", maxMs: 500, event: "O is drawn: one longer, rounder stroke of a pencil" },
   "xo-blocked": { group: "xo-mark", level: "notice", maxMs: 300, event: "A move is refused: a taken cell, or not your turn" },
   "xo-strike": { group: "xo-result", level: "result", maxMs: 450, event: "The pencil strikes the winning line" },
   "xo-win": { group: "xo-result", level: "milestone", maxMs: 1400, event: "You win a round of X-O (or someone does, between two players)" },
@@ -159,6 +160,15 @@ export function pauseCue(paused) {
 /** The sound of drawing a mark: X (two strokes, lower) and O (one stroke, higher) are told apart by ear. */
 export function xoMarkCue(mark) {
   return mark === "x" ? "xo-x" : "xo-o";
+}
+
+/**
+ * The cue for the result of a whole sitting after "End game" (see xoSession.js): the ending of a round, without the
+ * pencil strike, since no line was made. Nothing sounds if no round was played.
+ */
+export function xoSittingCues(outcome) {
+  if (outcome === null) return [];
+  return [outcome === "draw" ? "xo-draw" : outcome === "lose" ? "xo-lose" : "xo-win"];
 }
 
 /**

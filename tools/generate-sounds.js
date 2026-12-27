@@ -67,12 +67,22 @@ function click(at, frequency, gain = 1) {
 }
 
 /**
- * Filtered noise, for the sounds that are not a pitch: a pencil scribbling ("strokes": the loudness pulses as the
- * hand goes back and forth) and a page being turned ("swish": a quick rise and a fall). `bright` is how much of
- * the high end is kept, from 0 to 1.
+ * Filtered noise with a quick rise and a fall, for a page being turned. `bright` is how much of the high end is
+ * kept, from 0 to 1.
  */
-function noise(at, dur, shape, { strokeRate = 12, bright = 0.5, gain = 1 } = {}) {
-  return { kind: "noise", at, dur, shape, strokeRate, bright, gain };
+function noise(at, dur, { bright = 0.5, gain = 1 } = {}) {
+  return { kind: "noise", at, dur, bright, gain };
+}
+
+/**
+ * A pencil on paper, for the marks being drawn and the line that strikes a win. The sound of a pencil is noise
+ * with a grain (its loudness flickers as the graphite catches on the paper), filtered to a scratchy band, with a
+ * soft thump when the tip lands. `bright` goes from its first to its last value over the stroke (a fast stroke
+ * is brighter), `grain` is how many times a second the flicker changes, `pressure` shapes the stroke (it swells
+ * and fades), and `scrub` makes the hand go back and forth that many times a second.
+ */
+function pencil(at, dur, { bright = [0.5, 0.6], grain = 90, gain = 1, scrub = 0, seed = 1 } = {}) {
+  return { kind: "pencil", at, dur, bright, grain, gain, scrub, seed };
 }
 
 /** The notes of every cue: the musical design. Lengths are in seconds and stay under the catalogue's maxMs. */
@@ -117,17 +127,22 @@ const DESIGN = {
   "time-low": { length: 0.3, parts: [note(0, "A5", 0.08, "mallet", { decay: 0.05 }), note(0.12, "A5", 0.1, "mallet", { decay: 0.05 })] },
   tick: { length: 0.07, parts: [click(0, 1300)] },
   tap: { length: 0.07, parts: [note(0, "A5", 0.05, "glass", { decay: 0.025 })] },
-  // X-O. Marks: X is two quick low knocks (two strokes of the pencil), O one higher, rounder knock that slides
-  // down a little (one round stroke). They are knocks, not tunes, so they never compete with the result sounds.
-  "xo-x": { length: 0.24, parts: [note(0, "E4", 0.08, "wood"), note(0.085, "E4", 0.1, "wood", { gain: 0.85 })] },
-  "xo-o": { length: 0.22, parts: [note(0, "C5", 0.12, "wood", { decay: 0.05, cents: -60 }), note(0, "G5", 0.1, "wood", { gain: 0.2, decay: 0.04 })] },
+  // X-O. A student drawing on a notebook. The marks are pencil strokes, timed like the pen drawing them on the screen:
+  // X is two strokes (a pause between them, the hand going back to the other corner), O is one longer, rounder
+  // stroke. The line that strikes a win is a scribble, back and forth. A refused move is two dull knocks, like
+  // tapping the pencil on the desk.
+  "xo-x": {
+    length: 0.58,
+    parts: [pencil(0, 0.24, { bright: [0.5, 0.7], grain: 95, seed: 11 }), pencil(0.28, 0.24, { bright: [0.7, 0.5], grain: 105, gain: 0.95, seed: 12 })],
+  },
+  "xo-o": { length: 0.46, parts: [pencil(0, 0.42, { bright: [0.45, 0.6], grain: 70, scrub: 0, seed: 21 })] },
   // Two dull knocks, low: the move is refused.
   "xo-blocked": { length: 0.28, dcBlock: true, parts: [note(0, "D3", 0.1, "wood", { decay: 0.045 }), note(0.12, "D3", 0.1, "wood", { decay: 0.045 })] },
   "xo-tap": { length: 0.06, parts: [note(0, "G5", 0.04, "wood", { decay: 0.018 })] },
   // The pencil strikes the line: scribbling that pulses about 13 times a second.
-  "xo-strike": { length: 0.42, parts: [noise(0, 0.38, "strokes", { strokeRate: 13, bright: 0.55 })] },
+  "xo-strike": { length: 0.44, parts: [pencil(0, 0.4, { bright: [0.55, 0.65], grain: 110, scrub: 7, seed: 31 })] },
   // A page turns.
-  "xo-new": { length: 0.36, parts: [noise(0, 0.3, "swish", { bright: 0.35 })] },
+  "xo-new": { length: 0.36, parts: [noise(0, 0.3, { bright: 0.35 })] },
   // Saved: two plucked notes rising (G then D), short and bright: it worked.
   "xo-saved": { length: 0.4, parts: [note(0, "G5", 0.08, "pluck", { decay: 0.1 }), note(0.08, "D6", 0.22, "pluck", { decay: 0.14 })] },
   // Win: plucked G major arpeggio (G B D G) rising, then the chord left ringing.
@@ -228,10 +243,10 @@ function renderClick(buffer, { at, frequency, gain }) {
   }
 }
 
-function renderNoise(buffer, { at, dur, shape, strokeRate, bright, gain }) {
+function renderNoise(buffer, { at, dur, bright, gain }) {
   const start = Math.round(at * SAMPLE_RATE);
   const count = Math.round(dur * SAMPLE_RATE);
-  const random = seededRandom(shape === "strokes" ? 4321 : 8765);
+  const random = seededRandom(8765);
   let fast = 0; // follows the noise quickly: keeps the highs up to the `bright` cut-off
   let slow = 0; // follows it slowly: subtracted, so the lows are removed and a band is left
   const fade = Math.round(0.02 * SAMPLE_RATE);
@@ -242,15 +257,51 @@ function renderNoise(buffer, { at, dur, shape, strokeRate, bright, gain }) {
     slow += 0.04 * (raw - slow);
     const band = fast - slow;
 
-    let envelope;
-    if (shape === "strokes") {
-      const rise = Math.min(1, t / 0.006);
-      envelope = rise * (0.55 + 0.45 * Math.abs(Math.sin(Math.PI * strokeRate * t)));
-    } else {
-      envelope = Math.min(1, t / 0.02) * Math.exp(-t / 0.09);
-    }
+    const envelope = Math.min(1, t / 0.02) * Math.exp(-t / 0.09);
     const out = i < count - fade ? 1 : (count - i) / fade;
     buffer[start + i] += gain * envelope * out * band;
+  }
+}
+
+function renderPencil(buffer, { at, dur, bright, grain, gain, scrub, seed }) {
+  const start = Math.round(at * SAMPLE_RATE);
+  const count = Math.round(dur * SAMPLE_RATE);
+  const random = seededRandom(seed);
+  const fade = Math.round(0.018 * SAMPLE_RATE);
+  const grainEvery = SAMPLE_RATE / grain;
+  let fast = 0; // follows the noise quickly: keeps the highs, up to the brightness of the moment
+  let slow = 0; // follows it slowly: subtracted, so the lows are taken out and a scratchy band is left
+  let tip = 0; // a dull low noise, for the tip landing on the paper
+  let flicker = 1;
+  let flickerTarget = 1;
+  let nextFlicker = 0;
+
+  for (let i = 0; i < count && start + i < buffer.length; i += 1) {
+    const t = i / SAMPLE_RATE;
+    const progress = Math.min(1, t / dur);
+    const raw = random() * 2 - 1;
+
+    const light = bright[0] + (bright[1] - bright[0]) * progress;
+    fast += (0.2 + 0.7 * light) * (raw - fast);
+    slow += 0.05 * (raw - slow);
+    const band = fast - slow;
+
+    // The graphite catches and lets go at random, so the loudness flickers, smoothly.
+    if (i >= nextFlicker) {
+      flickerTarget = 0.4 + 0.6 * random();
+      nextFlicker = i + Math.round(grainEvery * (0.5 + random()));
+    }
+    flicker += 0.25 * (flickerTarget - flicker);
+
+    const pressure = Math.sin(Math.PI * progress) ** 0.45; // the hand presses harder in the middle of a stroke
+    const back = scrub > 0 ? 0.35 + 0.65 * Math.abs(Math.sin(Math.PI * scrub * t)) : 1; // back and forth
+    const rise = Math.min(1, t / 0.006);
+
+    tip += 0.06 * (raw - tip);
+    const landing = t < 0.012 ? tip * 6 * (1 - t / 0.012) * Math.min(1, t / 0.0015) : 0; // it starts from nothing, so no click
+
+    const out = i < count - fade ? 1 : (count - i) / fade;
+    buffer[start + i] += gain * out * (rise * pressure * back * flicker * band + 0.5 * landing);
   }
 }
 
@@ -272,7 +323,7 @@ function blockDc(buffer) {
 
 function render({ length, parts, dcBlock = false }) {
   const buffer = new Float64Array(Math.round(length * SAMPLE_RATE));
-  const renderers = { note: renderNote, click: renderClick, noise: renderNoise };
+  const renderers = { note: renderNote, click: renderClick, noise: renderNoise, pencil: renderPencil };
   for (const part of parts) renderers[part.kind](buffer, part);
   if (dcBlock) blockDc(buffer);
 

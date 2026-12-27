@@ -39,6 +39,54 @@ function strongestNote(wav, fromSeconds, toSeconds) {
   return best.frequency;
 }
 
+/** How strong one frequency is in the whole file (Goertzel, with a Hann window). */
+function powerAt(wav, frequency) {
+  const coefficient = 2 * Math.cos((2 * Math.PI * frequency) / wav.sampleRate);
+  const length = wav.samples.length;
+  let s1 = 0;
+  let s2 = 0;
+  for (let i = 0; i < length; i += 1) {
+    const window = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (length - 1)));
+    const s0 = wav.samples[i] * window + coefficient * s1 - s2;
+    s2 = s1;
+    s1 = s0;
+  }
+  return s1 * s1 + s2 * s2 - coefficient * s1 * s2;
+}
+
+/** The spectrum from 200 Hz to 5 kHz in steps of 50 Hz, as [frequency, power]. */
+function spectrum(wav) {
+  const bins = [];
+  for (let frequency = 200; frequency <= 5000; frequency += 50) bins.push([frequency, powerAt(wav, frequency)]);
+  return bins;
+}
+
+/** How many separate stretches of sound there are: the loudness in 10 ms steps rises above a fifth of its highest, and dips to nothing between them. */
+function strokes(wav) {
+  const step = Math.round(wav.sampleRate * 0.01);
+  const levels = [];
+  for (let at = 0; at + step <= wav.samples.length; at += step) {
+    let sum = 0;
+    for (let i = 0; i < step; i += 1) sum += wav.samples[at + i] ** 2;
+    levels.push(Math.sqrt(sum / step));
+  }
+  const highest = Math.max(...levels);
+  let count = 0;
+  let inside = false;
+  let quiet = 0;
+  for (const level of levels) {
+    if (level > 0.2 * highest) {
+      if (!inside && (count === 0 || quiet >= 2)) count += 1;
+      inside = true;
+      quiet = 0;
+    } else if (level < 0.08 * highest) {
+      inside = false;
+      quiet += 1;
+    }
+  }
+  return count;
+}
+
 describe("the sound files", () => {
   it("are exactly the cues of the catalogue: no file missing, none left over", () => {
     expect([...files.keys()].sort()).toEqual(SOUND_CUE_IDS.map(soundFileName).sort());
@@ -117,8 +165,22 @@ describe("what the files sound like", () => {
   describe("the X-O sounds", () => {
     const xo = (cue) => files.get(`xo-${cue}.wav`);
 
-    it("knock lower for X than for O", () => {
-      expect(strongestNote(xo("x"), 0.005, 0.07)).toBeLessThan(strongestNote(xo("o"), 0.005, 0.07));
+    it("are two strokes of a pencil for X and one longer stroke for O, which is how many strokes each is drawn with", () => {
+      expect(strokes(xo("x"))).toBe(2);
+      expect(strokes(xo("o"))).toBe(1);
+      expect(xo("o").samples.length).toBeGreaterThan(xo("o").sampleRate * 0.35); // the round stroke takes longer than one stroke of X
+    });
+
+    it("are the scratch of graphite on paper, not a note: noise, with most of its sound high up", () => {
+      for (const cue of ["x", "o", "strike"]) {
+        const bins = spectrum(xo(cue));
+        const powers = bins.map(([, power]) => power).sort((a, b) => a - b);
+        // A note has one frequency far above all the others (a thousand times the middle one or more); noise does not.
+        expect(powers.at(-1) / powers[powers.length >> 1], cue).toBeLessThan(40);
+        const high = bins.filter(([frequency]) => frequency >= 1000).reduce((sum, [, power]) => sum + power, 0);
+        const total = bins.reduce((sum, [, power]) => sum + power, 0);
+        expect(high / total, cue).toBeGreaterThan(0.6);
+      }
     });
 
     it("rise when you win (G4 then D5)", () => {

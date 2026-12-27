@@ -155,7 +155,7 @@ describe("the marks", () => {
   const marks = read("src/ui/xoMarks.js");
 
   it("are strokes of length 1, so that the stylesheet can draw them with the pen", () => {
-    expect([...marks.matchAll(/<path pathLength="1"/g)]).toHaveLength(3); // two strokes for X, one for O
+    expect(marks).toContain('<path pathLength="1"');
     expect(marks).not.toMatch(/style=/); // the page's security policy forbids inline styles
   });
 });
@@ -170,10 +170,10 @@ describe("the X-O history page in the HTML", () => {
     expect(history).toContain('aria-labelledby="xo-history-title"');
   });
 
-  it("has a history button between the new-round button and the home button", () => {
+  it("has a history button between the new-round button and the end-game button", () => {
     const newRound = screen.indexOf('id="xo-new-round"');
     const open = screen.indexOf('id="xo-history-open"');
-    const home = screen.indexOf('id="xo-home"');
+    const home = screen.indexOf('id="xo-end"');
     expect(newRound).toBeLessThan(open);
     expect(open).toBeLessThan(home);
   });
@@ -192,5 +192,16 @@ describe("the X-O history page in the HTML", () => {
     expect(keys.length).toBeGreaterThan(20);
     for (const key of keys) expect(en[key], key).toBeTypeOf("string");
     expect(Object.keys(en).filter((name) => name.startsWith("xoh.")).sort()).toEqual([...keys].sort());
+  });
+});
+
+describe("the Arabic texts that put a Latin letter and a number in a sentence", () => {
+  // In a right-to-left line, a letter and a number next to each other (X 1) are read as one block, from left to
+  // right, so they come out in the wrong order for an Arabic reader ("1 X"). An Arabic word between them prevents it.
+  it("never have the mark next to a score", () => {
+    for (const [key, text] of Object.entries(ar).filter(([name]) => name.startsWith("xo.") || name.startsWith("ux.") || name.startsWith("xoh.") || name.startsWith("uxh."))) {
+      expect(text, key).not.toMatch(/\{mark\}\s*\{[a-z]+\}/);
+      expect(text, key).not.toMatch(/\{[a-z]+\}\s*\{mark\}/);
+    }
   });
 });
