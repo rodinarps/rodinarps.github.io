@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { XO_NEXT_ROUND_DELAY_MS, XO_SITTING_END_DELAY_MS, sittingControls, sittingOutcome } from "../src/core/xoSession.js";
-import { RESULT_DISPLAY_DURATION_MS } from "../src/core/constants.js";
+import { sittingControls, sittingOutcome } from "../src/core/xoSession.js";
 import { xoSittingCues } from "../src/core/sounds.js";
 
 describe("what may be done during a sitting", () => {
@@ -20,13 +19,14 @@ describe("what may be done during a sitting", () => {
     }
   });
 
-  it("allows nothing while the result of the sitting is on screen", () => {
+  it("allows the history and a new sitting, and nothing else, while the result of the sitting is on screen", () => {
+    // Also when the round that was on when the game was ended is still on the board: it is abandoned, not on.
     for (const [moves, status] of [[0, "playing"], [5, "playing"], [9, "won"]]) {
       expect(sittingControls({ moves, status, ended: true }), `${moves} ${status}`).toEqual({
-        roundOn: moves > 0 && status === "playing",
+        roundOn: false,
         settings: false,
-        history: false,
-        newRound: false,
+        history: true,
+        newRound: true,
       });
     }
   });
@@ -55,19 +55,6 @@ describe("how a sitting ended", () => {
   it("is a draw when only drawn rounds were played, whoever the opponent is", () => {
     expect(sittingOutcome({ opponent: "ai", scores: scores(0, 0, 3) })).toBe("draw");
     expect(sittingOutcome({ opponent: "human", scores: scores(0, 0, 1) })).toBe("draw");
-  });
-});
-
-describe("the times", () => {
-  it("leave a finished round on the board about as long as the other game shows its result", () => {
-    expect(XO_NEXT_ROUND_DELAY_MS).toBeLessThanOrEqual(RESULT_DISPLAY_DURATION_MS);
-    expect(XO_NEXT_ROUND_DELAY_MS).toBeGreaterThanOrEqual(RESULT_DISPLAY_DURATION_MS - 1500);
-    expect(XO_SITTING_END_DELAY_MS).toBe(RESULT_DISPLAY_DURATION_MS);
-  });
-
-  it("are longer than the sound of the verdict, which must not be cut off by the board being cleaned", () => {
-    // The longest verdict is the win, at most 1.4 seconds, after the last mark and the pencil strike (about 1.1 seconds).
-    expect(XO_NEXT_ROUND_DELAY_MS).toBeGreaterThan(3000);
   });
 });
 

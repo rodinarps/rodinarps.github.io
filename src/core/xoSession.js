@@ -4,15 +4,12 @@
  *
  * A sitting is a run of rounds with a score. A round that is on cannot be interrupted by changing things that
  * belong between rounds (the opponent, the level), by starting another round or by opening the history. The only
- * way out of it is to end the game, which asks first. When a round finishes it stays on the board for a few
- * seconds and is then cleaned for the next one, like the result of a match in the other game.
+ * way out of it is to end the game, which asks first.
+ *
+ * Nothing on the screen changes by itself: a finished round stays on the board until the person starts the next
+ * one (so it can be looked at, or photographed), and after "End game" the result of the sitting stays on screen
+ * until the person leaves, so the history can still be opened.
  */
-
-/** How long a finished round stays on the board before it is cleaned for the next. */
-export const XO_NEXT_ROUND_DELAY_MS = 4_500;
-
-/** How long the result of the whole sitting is shown after "End game", before the page closes. */
-export const XO_SITTING_END_DELAY_MS = 5_000;
 
 /**
  * What can be done now. `moves` is how many moves the current round has, `status` is "playing", "won" or "draw",
@@ -20,12 +17,11 @@ export const XO_SITTING_END_DELAY_MS = 5_000;
  * - `roundOn`: a round has started and is not finished.
  * - `settings`: the opponent and the level can be changed.
  * - `history`: the history can be opened.
- * - `newRound`: a new round can be started at once: only when the last one is finished, to skip the wait.
+ * - `newRound`: a new round can be started: when the last one is finished, or, after "End game", a new sitting.
  */
 export function sittingControls({ moves, status, ended }) {
-  const roundOn = moves > 0 && status === "playing";
-  const free = !roundOn && !ended;
-  return { roundOn, settings: free, history: free, newRound: status !== "playing" && !ended };
+  const roundOn = moves > 0 && status === "playing" && !ended;
+  return { roundOn, settings: !roundOn && !ended, history: !roundOn, newRound: ended || status !== "playing" };
 }
 
 /**

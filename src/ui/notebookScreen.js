@@ -1,7 +1,7 @@
 import { MAX_IMPORT_BYTES, TOAST_DURATION_MS } from "../core/constants.js";
 import { xoSittingCues } from "../core/sounds.js";
 import { XO_AI_DELAY_MS } from "../core/xo.js";
-import { XO_NEXT_ROUND_DELAY_MS, XO_SITTING_END_DELAY_MS, sittingControls, sittingOutcome } from "../core/xoSession.js";
+import { sittingControls, sittingOutcome } from "../core/xoSession.js";
 import { t } from "../i18n/index.js";
 import { DelayedAction } from "../utils/timers.js";
 import { requireElement } from "./dom.js";
@@ -55,8 +55,6 @@ export const HISTORY_ID_SUFFIXES = [
  * - `extraSummary(stats)` and `buildBoard()`: optional.
  */
 export class NotebookScreen {
-  /** True while a finished round waits on the board to be cleaned for the next one. */
-  waitingForNextRound = false;
   /** True while the result of the whole sitting is on screen, after "End game". */
   ended = false;
   /** The winning line that is drawn on the board now, so a redraw for a new language does not restart its animation. */
@@ -67,8 +65,6 @@ export class NotebookScreen {
 
   aiTimer = new DelayedAction();
   toastTimer = new DelayedAction();
-  nextRoundTimer = new DelayedAction();
-  endTimer = new DelayedAction();
 
   /**
    * @param {NotebookKind} kind
@@ -198,7 +194,6 @@ export class NotebookScreen {
   /** Leaves the page for the home screen. The sitting is over, so the next visit starts with an empty score. */
   close() {
     this.cancelTimers();
-    this.endTimer.cancel();
     this.toastTimer.cancel();
     this.toast.classList.remove("visible");
     this.ended = false;
@@ -211,7 +206,7 @@ export class NotebookScreen {
     this.opener.focus({ preventScroll: true });
   }
 
-  /** Back one step: from the history to the game, and from the game the game is ended (see `endGame`). */
+  /** Back one step: from the history to the game as it was left, and from the game the game is ended (see `endGame`). */
   goBack() {
     if (this.view !== "history") {
       this.endGame();
@@ -219,13 +214,8 @@ export class NotebookScreen {
     }
     this.setView("game");
     this.historyOpener.focus({ preventScroll: true });
-    // The finished round that was on the board has waited long enough: it is cleaned now.
-    if (this.game.status !== "playing") {
-      this.startNextRound();
-    } else {
-      this.sound.play("xo-tap");
-      this.scheduleAi();
-    }
+    this.sound.play("xo-tap");
+    this.scheduleAi();
   }
 
   showHistory() {
@@ -261,11 +251,9 @@ export class NotebookScreen {
     this.sound.play("xo-blocked");
   }
 
-  /** Stops what is waiting to happen on the board: the computer's move and the cleaning of a finished round. */
+  /** Stops what is waiting to happen on the board: the computer's move. */
   cancelTimers() {
     this.aiTimer.cancel();
-    this.nextRoundTimer.cancel();
-    this.waitingForNextRound = false;
   }
 
   onCell(index) {
@@ -281,50 +269,53 @@ export class NotebookScreen {
     this.afterMove(result);
   }
 
-  /** What follows any move, the person's or the computer's: its sounds, the screen, the next move or the cleaning. */
+  /** What follows any move, the person's or the computer's: its sounds, the screen, and the next move or the saving. */
   afterMove(result) {
-    if (result.finished) this.waitingForNextRound = true;
     const soundLength = this.sound.playSequence(this.moveCues(result));
     this.render();
 
-    if (result.finished) {
-      this.saveRound(soundLength);
-      this.nextRoundTimer.schedule(() => this.startNextRound(), XO_NEXT_ROUND_DELAY_MS);
-    } else {
-      this.scheduleAi();
-    }
+    if (result.finished) this.saveRound(soundLength); // the round stays on the board until the person starts the next one
+    else this.scheduleAi();
   }
 
   scheduleAi() {
-    if (!this.game.isAiTurn()) return;
+    if (this.ended || !this.game.isAiTurn()) return;
     this.aiTimer.schedule(() => {
       const result = this.game.aiMove();
       if (result.ok) this.afterMove(result);
     }, XO_AI_DELAY_MS);
   }
 
-  /** The finished round has stayed on the board long enough: the board is cleaned and the next round begins. */
-  startNextRound() {
-    if (this.ended || this.view !== "game" || !this.isOpen) return;
-    this.beginRound();
-  }
-
+  /** Cleans the board for the next round of the sitting. */
   beginRound() {
     this.cancelTimers();
     this.game.newRound();
+    this.startFreshBoard();
+  }
+
+  /** After "End game" the same button starts a new sitting, with the same opponent and level and an empty score. */
+  beginSitting() {
+    this.cancelTimers();
+    this.ended = false;
+    this.game = this.createGame({ opponent: this.game.opponent, difficulty: this.game.difficulty });
+    this.startFreshBoard();
+  }
+
+  startFreshBoard() {
     this.sound.stopAll();
     this.sound.play("xo-new");
     this.render();
     this.scheduleAi();
   }
 
-  /** The "New round" button skips the wait after a round has finished. It does nothing while a round is on. */
+  /** The "New round" button: the next round once the last one is finished, a new sitting after "End game". It does nothing while a round is on. */
   onNewRoundButton() {
     if (!this.controls().newRound) {
       this.refuse();
       return;
     }
-    this.beginRound();
+    if (this.ended) this.beginSitting();
+    else this.beginRound();
   }
 
   /** Changing the opponent starts a new sitting: the scores of one opponent do not carry over to another. */
@@ -353,8 +344,9 @@ export class NotebookScreen {
 
   /**
    * "End game": the way to stop playing. If a round is on it asks first, and that round does not count. The result of
-   * the whole sitting is shown for a few seconds (pressing the button again leaves at once), and then the page closes.
-   * Leaving without having finished a round is quiet and immediate: there is nothing to show.
+   * the whole sitting is then shown and stays on screen: the history can still be opened, "New round" starts a new
+   * sitting, and the same button (now "Leave") or the back arrow goes to the home screen. Leaving without having
+   * finished a round is quiet and immediate: there is nothing to show.
    */
   endGame() {
     if (this.ended) {
@@ -373,7 +365,6 @@ export class NotebookScreen {
     this.sound.stopAll();
     this.sound.playSequence(xoSittingCues(outcome));
     this.render();
-    this.endTimer.schedule(() => this.close(), XO_SITTING_END_DELAY_MS);
   }
 
   // The history
@@ -449,7 +440,8 @@ export class NotebookScreen {
     for (const button of [...this.opponentButtons, ...this.difficultyButtons]) button.setAttribute("aria-disabled", String(!controls.settings));
     this.historyOpener.setAttribute("aria-disabled", String(!controls.history));
     this.newRoundButton.setAttribute("aria-disabled", String(!controls.newRound));
-    this.hint.textContent = this.waitingForNextRound && !this.ended ? t("xo.nextSoon") : "";
+    this.endButton.textContent = t(this.ended ? "xo.leave" : "xo.end");
+    this.hint.textContent = game.status !== "playing" && !this.ended ? t("xo.pressNewRound") : "";
 
     this.renderScores(againstComputer);
 
