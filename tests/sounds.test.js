@@ -161,7 +161,7 @@ describe("the sounds of X-O", () => {
 });
 
 describe("every cue is used, and the game plays only cues that exist", () => {
-  const app = read("src/app.js") + read("src/ui/xoScreen.js") + read("src/ui/ultimateScreen.js");
+  const app = ["src/app.js", "src/ui/notebookScreen.js", "src/ui/xoScreen.js", "src/ui/ultimateScreen.js"].map(read).join("");
 
   it("has no cue that nothing plays", () => {
     const quoted = [...app.matchAll(/"([a-z]+(?:-[a-z]+)*)"/g)].map((match) => match[1]).filter(isSoundCue);

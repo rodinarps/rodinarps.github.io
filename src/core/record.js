@@ -1,3 +1,4 @@
+import { MAX_RECORD_ID_LENGTH } from "./constants.js";
 import { isDifficulty } from "./difficulty.js";
 import { verdictFromScores } from "./rules.js";
 
@@ -5,7 +6,6 @@ export const RECORD_VERSION = 2;
 /** The shape saved before difficulty levels existed. It is still understood and upgraded when read. */
 export const LEGACY_RECORD_VERSION = 1;
 
-const MAX_ID_LENGTH = 64;
 /** 25,000 rounds: far more than a real match, but keeps imported files from being absurdly big. */
 const MAX_ROUNDS_CHARS = 50_000;
 const ROUNDS_PATTERN = /^(?:[rps]{2})*$/;
@@ -67,7 +67,7 @@ function hasValidCommonFields(record) {
   return (
     typeof record.id === "string" &&
     record.id.length > 0 &&
-    record.id.length <= MAX_ID_LENGTH &&
+    record.id.length <= MAX_RECORD_ID_LENGTH &&
     typeof record.startedAt === "string" &&
     !Number.isNaN(Date.parse(record.startedAt)) &&
     (record.mode === "time" || record.mode === "rounds" || record.mode === "free") &&
@@ -81,8 +81,8 @@ function hasValidCommonFields(record) {
 }
 
 /**
- * Runtime check for data read from storage or an imported file. TypeScript types
- * only exist at build time, and saved data can be old, damaged or edited by hand.
+ * Runtime check for data read from storage or an imported file: saved data can be
+ * old, damaged or edited by hand.
  */
 export function isMatchRecord(value) {
   const record = asObject(value);

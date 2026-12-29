@@ -1,7 +1,5 @@
 import { SEQUENCE_GAP_SECONDS, SOUND_CUES, SOUND_CUE_IDS, isSoundCue, soundFileName } from "../core/sounds.js";
 
-/** Plays the sound effects. Which cue belongs to which event is decided in core/sounds.js and app.js. */
-
 /** Leaves 2 dB of headroom, so two cues sounding at the same time cannot clip. */
 const MASTER_GAIN = 0.8;
 
@@ -31,6 +29,7 @@ function decode(context, bytes) {
   return new Promise((resolve, reject) => context.decodeAudioData(bytes, resolve, reject));
 }
 
+/** Plays the sound effects. Which cue belongs to which event is decided in core/sounds.js and in the screens. */
 export class SoundPlayer {
   enabled;
   context = null;

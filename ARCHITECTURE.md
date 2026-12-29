@@ -52,13 +52,17 @@ tests/                 Vitest suite
 | `core/opponent.js`, `predictors.js`, `difficulty.js` | The AI: predictors, and which levels use which |
 | `core/record.js`, `stats.js` | The saved form of a match and the statistics worked out from it |
 | `core/xo.js`, `xoRecord.js` | X-O rules, the computer's levels, saved rounds |
+| `core/roundRecord.js` | What the saved rounds of X-O and Ultimate X-O have in common: the fields around the moves, their check, the statistics of how rounds ended |
 | `core/ultimate*.js` | Ultimate X-O: position, game, computer, saved rounds |
 | `core/sounds.js` | Which sound belongs to which event, with its loudness |
 | `ui/view.js`, `settingsDialog.js`, `historyView.js` | The Rock Paper Scissors screen, its settings dialog and its history |
-| `ui/xoScreen.js`, `ultimateScreen.js`, `notebookHistory.js` | The two X-O screens and their histories |
+| `ui/notebookScreen.js` | The page of a notebook game, with everything X-O and Ultimate X-O do the same way (turns, computer, sitting, history, backups) |
+| `ui/xoScreen.js`, `ultimateScreen.js` | The two games on that page: only their boards, their sounds and their status lines |
+| `ui/notebookHistory.js`, `strike.js` | The history lists and heat map of the X-O games; the pencil line through a winning row |
 | `ui/sound.js`, `soundToggle.js` | Sound player and the speaker button |
 | `ui/language.js`, `icons.js`, `iconSvg.js` | Language and direction switch; inline SVG icons |
-| `storage/*Store.js`, `preferences.js` | One history store per game; the remembered language, level and sound setting |
+| `storage/recordStore.js` | The shared way a history is saved, listed, exported and imported |
+| `storage/historyStore.js`, `xoHistoryStore.js`, `ultimateHistoryStore.js`, `preferences.js` | What differs per game (key, file shape); the remembered language, level and sound setting |
 
 ## Rock Paper Scissors
 

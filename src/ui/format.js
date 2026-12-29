@@ -29,19 +29,24 @@ export function describeMatchSetup(mode, setting) {
   return t(mode === "time" ? "history.setupTime" : "history.setupRounds", { n: setting });
 }
 
-/** "rodinarps-xo-history-2026-11-18.json" */
-export function formatXoBackupFileName(date = new Date()) {
-  return formatBackupFileName(date).replace("rodinarps-history-", "rodinarps-xo-history-");
-}
-
-/** "rodinarps-ultimate-history-2026-11-18.json" */
-export function formatUltimateBackupFileName(date = new Date()) {
-  return formatBackupFileName(date).replace("rodinarps-history-", "rodinarps-ultimate-history-");
+/** "rodinarps-history-2026-11-18.json": the name of a backup, with the date it was made (the local date). */
+function backupFileName(prefix, date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${prefix}-${date.getFullYear()}-${month}-${day}.json`;
 }
 
 /** "rodinarps-history-2026-11-18.json" */
 export function formatBackupFileName(date = new Date()) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `rodinarps-history-${date.getFullYear()}-${month}-${day}.json`;
+  return backupFileName("rodinarps-history", date);
+}
+
+/** "rodinarps-xo-history-2026-11-18.json" */
+export function formatXoBackupFileName(date = new Date()) {
+  return backupFileName("rodinarps-xo-history", date);
+}
+
+/** "rodinarps-ultimate-history-2026-11-18.json" */
+export function formatUltimateBackupFileName(date = new Date()) {
+  return backupFileName("rodinarps-ultimate-history", date);
 }

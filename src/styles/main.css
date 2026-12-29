@@ -1,6 +1,6 @@
 /* Self-hosted fonts (SIL Open Font License 1.1) — no external font requests.
    Source: Fontsource variable builds of DM Sans and Space Grotesk (latin subset) and Cairo (arabic subset).
-   License texts: licenses/ */
+   License texts: the Notice/ folder */
 @font-face {
   font-family: "DM Sans";
   font-style: normal;
@@ -83,7 +83,7 @@ img, svg { -webkit-user-drag: none; }
 [hidden] { display: none !important; }
 
 body {
-  min-width: 320px;
+  min-width: 280px;
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
@@ -289,7 +289,7 @@ h1 { margin: 0; font: 700 clamp(1.9375rem, 5vw, 3.25rem)/1.08 var(--font-display
 .history-count { min-width: 1.375rem; padding: 1px .4375rem; border-radius: 62.4375rem; background: rgba(139, 92, 246, .25); font: 700 .625rem var(--font-display); text-align: center; }
 
 /* --fighter is the side of the two hand boxes, --choice-h the height of the three buttons. Everything inside scales from them. */
-.game-screen { --fighter: clamp(6.25rem, 36vw, 9.375rem); --choice-h: 5.5rem; justify-content: space-evenly; padding-top: .75rem; }
+.game-screen { --fighter: clamp(4.75rem, min(36vw, 15vh), 9.375rem); --choice-h: clamp(4rem, 10.5vh, 5.5rem); justify-content: space-evenly; padding-top: .75rem; }
 .game-screen[hidden], .home-screen[hidden] { display: none !important; }
 /* Phones: the score sits above the two hands. Wide screens move it between them (see "Big game screens" below). */
 .arena {
@@ -552,6 +552,16 @@ h1 { margin: 0; font: 700 clamp(1.9375rem, 5vw, 3.25rem)/1.08 var(--font-display
   .preset-button strong { font-size: .9375rem; }
 }
 
+/* The narrowest phones (a Galaxy Fold folded is 280 px wide): the top bar makes itself smaller, so nothing is wider than the screen. */
+@media (max-width: 300px) {
+  .topbar, .topbar-actions { gap: .5rem; }
+  .brand { gap: .4375rem; }
+  .brand-name { font-size: 1rem; }
+  .language-toggle { padding-inline: .5rem; }
+  .footer-message { font-size: .625rem; }
+  .app-shell { padding-top: .75rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
@@ -615,9 +625,10 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
 }
 
 /* ---------- Short screens (laptops, small windows): the same game, with tighter spacing so it still fits ---------- */
-@media (max-height: 800px) and (min-width: 641px), (max-width: 640px) and (max-height: 740px) {
+@media (max-height: 860px) and (min-width: 641px), (max-width: 640px) and (max-height: 740px) {
   :root { --page-pad-top: .5rem; --page-pad-bottom: .25rem; }
   .topbar { margin-bottom: .75rem; }
+  .eyebrow { margin-bottom: .25rem; }
   .game-card { padding-top: .625rem; padding-bottom: .75rem; }
   .result-banner { min-height: 2.5rem; padding-block: .375rem; }
   .game-screen { padding-top: .375rem; }
@@ -638,7 +649,7 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
   .history-actions { margin-top: .625rem; }
   .footer-note { padding-top: .375rem; }
 }
-@media (max-height: 800px) and (min-width: 641px) and (min-height: 521px) {
+@media (max-height: 860px) and (min-width: 641px) and (min-height: 521px) {
   .game-screen { --fighter: clamp(5rem, 25vh, 15rem); --choice-h: clamp(4rem, 12vh, 7rem); }
   .arena-center .scoreboard { padding-block: .5rem; }
   .arena-center .score-side strong { font-size: clamp(1.5rem, 4.2vh, 2.5rem); }
@@ -668,17 +679,60 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
   .hero-copy { margin-top: 0; }
   .footer-note { padding-top: .375rem; }
 }
-@media (max-height: 800px) and (min-width: 641px) {
+@media (max-height: 860px) and (min-width: 641px), (max-height: 520px) and (orientation: landscape) {
   .footer-note { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 .875rem; }
   .footer-signature { margin: 0; }
 }
 
+/* The shortest phones held upright: the dialog gives back some of its air too. */
+@media (max-width: 640px) and (max-height: 600px) {
+  .settings-dialog form { padding: .875rem 1rem; }
+  .settings-dialog h2 { margin: .5rem 0 .125rem; }
+  .dialog-subtitle { margin-bottom: .625rem; }
+  .dialog-actions { margin-top: .875rem; }
+}
+
+/* The shortest phones held upright (an iPhone SE is 568 px tall): the title of the menu is already in the top bar, so it goes, and the game gives up some air, so both screens fit in both languages. */
+@media (max-width: 640px) and (max-height: 600px) {
+  .hero-copy { display: none; }
+  .app-shell { padding-top: .5rem; }
+  .topbar { margin-bottom: .375rem; }
+  .home-screen { padding-top: .5rem; }
+  .game-screen { --fighter: clamp(4.25rem, 13vh, 9rem); --choice-h: clamp(3.75rem, 10vh, 5.5rem); }
+  .choose-heading { margin-bottom: .375rem; }
+  .game-card { padding-block: .625rem .75rem; }
+  .result-banner { min-height: 2.25rem; }
+  .scoreboard { min-height: 2.5rem; margin-bottom: .5rem; }
+  .score-side strong { font-size: 1.25rem; }
+  .live-scoreboard { margin-bottom: .5rem; }
+  .arena { margin-bottom: .5rem; }
+  .progress-section { margin-top: .5rem; }
+  .control-bar { margin-top: .5rem; }
+  .footer-message { font-size: .6875rem; }
+  .footer-signature { margin-top: .125rem; font-size: .625rem; }
+}
+
 /* ---------- Landscape phones: too short for one column, so the game uses two ---------- */
-@media (max-height: 520px) and (min-width: 641px) {
+@media (max-height: 520px) and (orientation: landscape) {
   .hero-copy { display: none; } /* the title belongs to the menu, and the menu has to fit too */
+  body[data-screen="home"] .result-banner { display: none; } /* so does the welcome line; the banner still shows the results in the game */
+  .app-shell { padding-top: .375rem; }
+  .topbar { margin-bottom: .375rem; }
+  .game-card { padding: .5rem .75rem .625rem; }
+  .result-banner { min-height: 2rem; padding-block: .25rem; }
+  .footer-note { padding-top: .25rem; }
+  .scoreboard { min-height: 2.75rem; padding-block: .125rem; }
+  .xo-cards { margin-top: .375rem; }
+  .control-bar { gap: .25rem; }
+  .control-button, html[lang="ar"] .control-button { padding: .375rem .4rem; font-size: .625rem; }
+  html[lang="ar"] .control-button { font-size: .6875rem; }
   .home-screen { padding-top: .5rem; }
   .mode-card { min-height: 5.75rem; padding-block: .375rem .4375rem; }
-  .mode-icon { margin-bottom: .25rem; }
+  .mode-icon { width: 2.25rem; height: 2.25rem; margin-bottom: .25rem; font-size: 1.375rem; }
+  .mode-card-title { font-size: clamp(.9375rem, 4.4vh, 1.1rem); }
+  .mode-card-description { margin-top: .125rem; font-size: clamp(.625rem, 3.2vh, .75rem); line-height: 1.35; }
+  html[lang="ar"] .mode-card-description { font-size: clamp(.6875rem, 3.4vh, .8125rem); }
+  .mode-card-action { padding-top: .25rem; }
   .home-links { margin-top: .25rem; }
   .game-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-content: center; column-gap: clamp(1rem, 3vw, 2rem); padding-top: .25rem; }
   .game-screen { --fighter: clamp(4rem, 20vh, 6.25rem); --choice-h: clamp(3.5rem, 15vh, 4.5rem); }
@@ -687,11 +741,48 @@ html[lang="ar"] .footer-message { font-size: .875rem; }
   .choose-heading { grid-column: 2; grid-row: 1; align-self: end; margin-bottom: .5rem; }
   .choice-buttons { grid-column: 2; grid-row: 2; width: 100%; }
   .progress-section { grid-column: 2; grid-row: 3; width: 100%; margin-top: .75rem; }
-  .control-bar { grid-column: 2; grid-row: 4; align-self: start; margin-top: .625rem; }
+  .control-bar { grid-column: 2; grid-row: 4; align-self: start; flex-wrap: nowrap; margin-top: .625rem; }
+}
+
+@media (max-height: 400px) and (orientation: landscape) {
+  .mode-card-description { display: none; }
+  .mode-card { justify-content: center; }
+}
+/* The shortest phones on their side (320 px): the numbers and the captions of the game give up some air. */
+@media (max-height: 340px) and (orientation: landscape) {
+  .game-screen { --fighter: 3.75rem; }
+  .score-side strong { font-size: 1.25rem; line-height: 1.1; }
+  :is(.score-caption, .fighter-label, .fighter-name, .fighter-level) { line-height: 1.15; }
+  .fighter { gap: .125rem; }
+  .live-scoreboard { margin-bottom: .25rem; }
+  .progress-section { margin-top: .5rem; }
+  .control-bar { margin-top: .375rem; }
+  .app-shell { padding-top: .25rem; }
+  .history-link { min-height: 2.25rem; }
+}
+
+/* The settings dialog on a phone held sideways: the title and the buttons go to one side, the settings to the other, so the dialog fits without scrolling. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .settings-dialog { width: min(94vw, 46rem); max-width: 46rem; }
+  .settings-dialog form { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-rows: auto auto 1fr auto; column-gap: 1.25rem; padding: .875rem 1.125rem; }
+  .settings-dialog .dialog-topline { grid-column: 1; grid-row: 1; }
+  .settings-dialog h2 { grid-column: 1; grid-row: 2; margin: .5rem 0 .125rem; font-size: 1.25rem; }
+  .settings-dialog .dialog-subtitle { grid-column: 1; grid-row: 3; margin-bottom: .5rem; }
+  .settings-dialog .dialog-actions { grid-column: 1; grid-row: 4; align-self: end; margin-top: .5rem; }
+  .settings-dialog #count-settings { grid-column: 2; grid-row: 1 / span 2; }
+  .settings-dialog #count-settings + .custom-setting { grid-column: 2; grid-row: 3 / span 2; }
+}
+
+@media (max-height: 340px) and (orientation: landscape) {
+  .settings-dialog form { padding-block: .5rem; }
+  .settings-dialog .preset-button { min-height: 2.75rem; }
+  .settings-dialog .custom-setting { margin-top: .625rem; }
+  .settings-dialog .custom-setting label, .settings-dialog .setting-label { margin-bottom: .3125rem; }
+  .settings-dialog .input-hint { margin-top: .25rem; }
 }
 
 /* ---------- Stable layout ---------- */
-/* See public/early-language.js: hidden for a moment while English is applied, never visible half-translated. */
+/* See early-language.js: hidden for a moment while English is applied, never visible half-translated. */
 html[data-language-pending] body { visibility: hidden; }
 /* The big title belongs to the menu. Hiding it elsewhere keeps the game on one screen. */
 body[data-screen="game"] .hero-copy, body[data-screen="history"] .hero-copy { display: none; }
@@ -714,7 +805,7 @@ body[data-screen="game"] .hero-copy, body[data-screen="history"] .hero-copy { di
 .dialog-button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 
 /* Below this width (or on a tablet held upright) three cards in a row are too narrow: two on top, free play as a wide row underneath. */
-@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+@media (max-width: 760px) and (min-height: 521px), (max-width: 1100px) and (orientation: portrait) {
   .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mode-free {
     grid-column: 1 / -1;

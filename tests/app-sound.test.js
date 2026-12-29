@@ -302,3 +302,39 @@ describe("the sound button", () => {
     expect(soundToggle.render).toHaveBeenLastCalledWith(true);
   });
 });
+
+describe("a page that is hidden during a timed match", () => {
+  it("pauses the match, so the clock stops while nobody is looking", async () => {
+    const context = setUp();
+    await startMatch(context, "time", 1);
+    vi.advanceTimersByTime(3000);
+    const remaining = context.app.match.remaining;
+
+    context.app.pauseForHiddenPage();
+
+    expect(context.app.match.status).toBe("paused");
+    expect(context.view.setPaused).toHaveBeenLastCalledWith(true);
+    vi.advanceTimersByTime(10_000);
+    expect(context.app.match.remaining).toBe(remaining);
+  });
+
+  it("does not resume a match that was already paused by the player", async () => {
+    const context = setUp();
+    await startMatch(context, "time", 1);
+    context.app.togglePause();
+    context.app.pauseForHiddenPage();
+    expect(context.app.match.status).toBe("paused");
+  });
+
+  it("leaves a match that has no clock alone", async () => {
+    const context = setUp();
+    await startMatch(context, "rounds", 5);
+    context.app.pauseForHiddenPage();
+    expect(context.app.match.status).toBe("playing");
+  });
+
+  it("does nothing when there is no match", () => {
+    const { app } = setUp();
+    expect(() => app.pauseForHiddenPage()).not.toThrow();
+  });
+});

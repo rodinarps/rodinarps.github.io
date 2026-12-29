@@ -6,7 +6,7 @@ export function isDifficulty(value) {
 }
 
 /**
- * Ways the AI can guess your next move (see predictors.ts):
+ * Ways the AI can guess your next move (see predictors.js):
  * - frequency: your most played move overall
  * - recentFrequency: your most played move in the last few rounds
  * - markov1 / markov2: what you usually play after your last one / last two moves

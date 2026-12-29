@@ -196,7 +196,7 @@
     </footer>
   </main>
 
-  <section id="xo-screen" class="xo-screen" role="dialog" aria-modal="true" aria-label="لعبة إكس أو" data-i18n-aria-label="xo.screen.aria" hidden>
+  <section id="xo-screen" class="xo-screen" data-view="game" role="dialog" aria-modal="true" aria-label="لعبة إكس أو" data-i18n-aria-label="xo.screen.aria" hidden>
     <div class="xo-paper">
       <header class="xo-bar">
         <button class="xo-icon-button" id="xo-back" type="button" aria-label="العودة إلى الرئيسية" data-i18n-aria-label="xo.back"><span class="flip-rtl" data-icon="arrow-left" aria-hidden="true"></span></button>
@@ -227,13 +227,14 @@
         </div>
 
         <p class="xo-status" id="xo-status" role="status" aria-live="polite" data-tone="neutral"></p>
-      <p class="xo-hint" id="xo-hint" aria-live="polite"></p>
+        <p class="xo-hint" id="xo-hint" aria-live="polite"></p>
 
-        <div class="xo-board">
-          <svg class="xo-lines" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
-            <path d="M100 8 C98 90 102 210 100 292" /><path d="M200 10 C202 100 198 200 201 291" /><path d="M8 100 C90 102 210 98 292 100" /><path d="M9 201 C100 198 200 203 291 200" />
-          </svg>
-          <div class="xo-cells">
+        <div class="xo-board-slot">
+          <div class="xo-board">
+            <svg class="xo-lines" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+              <path d="M100 8 C98 90 102 210 100 292" /><path d="M200 10 C202 100 198 200 201 291" /><path d="M8 100 C90 102 210 98 292 100" /><path d="M9 201 C100 198 200 203 291 200" />
+            </svg>
+            <div class="xo-cells">
               <button class="xo-cell" type="button" data-cell="0" aria-disabled="false" aria-label="الصف 1، العمود 1: فارغة"></button>
               <button class="xo-cell" type="button" data-cell="1" aria-disabled="false" aria-label="الصف 1، العمود 2: فارغة"></button>
               <button class="xo-cell" type="button" data-cell="2" aria-disabled="false" aria-label="الصف 1، العمود 3: فارغة"></button>
@@ -243,8 +244,9 @@
               <button class="xo-cell" type="button" data-cell="6" aria-disabled="false" aria-label="الصف 3، العمود 1: فارغة"></button>
               <button class="xo-cell" type="button" data-cell="7" aria-disabled="false" aria-label="الصف 3، العمود 2: فارغة"></button>
               <button class="xo-cell" type="button" data-cell="8" aria-disabled="false" aria-label="الصف 3، العمود 3: فارغة"></button>
+            </div>
+            <svg class="xo-strike" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><path class="xo-strike-path" id="xo-strike-path" pathLength="1" d="M0 0" /></svg>
           </div>
-          <svg class="xo-strike" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><path class="xo-strike-path" id="xo-strike-path" pathLength="1" d="M0 0" /></svg>
         </div>
 
         <div class="xo-actions">
@@ -288,7 +290,7 @@
     <p class="xo-toast" id="xo-toast" role="status" aria-live="polite"></p>
   </section>
 
-  <section id="ux-screen" class="xo-screen ux-screen" role="dialog" aria-modal="true" aria-label="لعبة إكس أو الفائقة" data-i18n-aria-label="ux.screen.aria" hidden>
+  <section id="ux-screen" class="xo-screen ux-screen" data-view="game" role="dialog" aria-modal="true" aria-label="لعبة إكس أو الفائقة" data-i18n-aria-label="ux.screen.aria" hidden>
     <div class="xo-paper">
       <header class="xo-bar">
         <button class="xo-icon-button" id="ux-back" type="button" aria-label="العودة إلى الرئيسية" data-i18n-aria-label="xo.back"><span class="flip-rtl" data-icon="arrow-left" aria-hidden="true"></span></button>
@@ -319,15 +321,17 @@
         </div>
 
         <p class="xo-status" id="ux-status" role="status" aria-live="polite" data-tone="neutral"></p>
-      <p class="xo-hint" id="ux-hint" aria-live="polite"></p>
+        <p class="xo-hint" id="ux-hint" aria-live="polite"></p>
 
-        <div class="ux-board">
-        <svg class="ux-lines" id="ux-lines" viewBox="0 0 300 300" aria-hidden="true" focusable="false"></svg>
-        <div class="ux-boards" id="ux-boards"></div>
-        <svg class="xo-strike" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><path class="xo-strike-path" id="ux-strike-path" pathLength="1" d="M0 0" /></svg>
-      </div>
+        <div class="xo-board-slot">
+          <div class="ux-board">
+            <svg class="ux-lines" id="ux-lines" viewBox="0 0 300 300" aria-hidden="true" focusable="false"></svg>
+            <div class="ux-boards" id="ux-boards"></div>
+            <svg class="xo-strike" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><path class="xo-strike-path" id="ux-strike-path" pathLength="1" d="M0 0" /></svg>
+          </div>
+        </div>
 
-      <div class="xo-actions">
+        <div class="xo-actions">
           <button class="xo-button xo-button-primary" id="ux-new-round" type="button" data-i18n="xo.newRound">جولة جديدة</button>
           <button class="xo-button" id="ux-history-open" type="button" data-i18n="xo.history">السجل</button>
           <button class="xo-button" id="ux-end" type="button" data-i18n="xo.end">إنهاء اللعب</button>

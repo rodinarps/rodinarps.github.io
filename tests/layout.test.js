@@ -29,7 +29,7 @@ describe("the interface scales with the screen", () => {
     for (const [, property, value] of used) {
       for (const [, amount] of value.matchAll(/(\d+(?:\.\d+)?)px/g)) {
         const isRootSize = property === "font-size" && value.includes("clamp(16px");
-        const isSmallestWidth = property === "min-width" && value.trim() === "320px";
+        const isSmallestWidth = property === "min-width" && value.trim() === "280px";
         if (Number(amount) > 3 && !isRootSize && !isSmallestWidth) tooBig.push(`${property}: ${value.trim()}`);
       }
     }
@@ -60,13 +60,13 @@ describe("the page fills the screen", () => {
 
 describe("short screens and landscape phones", () => {
   it("has a compact mode for short screens", () => {
-    expect(rules).toMatch(/@media \(max-height: 800px\) and \(min-width: 641px\)/);
+    expect(rules).toMatch(/@media \(max-height: 860px\) and \(min-width: 641px\)/);
   });
 
   it("puts the game in two columns on landscape phones", () => {
-    const start = rules.indexOf("@media (max-height: 520px) and (min-width: 641px)");
+    const start = rules.indexOf("@media (max-height: 520px) and (orientation: landscape)");
     expect(start).toBeGreaterThan(-1);
-    expect(rules.slice(start, start + 1500)).toMatch(/\.game-screen\s*\{[^}]*grid-template-columns/);
+    expect(rules.slice(start, start + 3000)).toMatch(/\.game-screen\s*\{[^}]*grid-template-columns/);
   });
 });
 
@@ -103,13 +103,13 @@ describe("the menu fills the card", () => {
   });
 
   it("keeps the title and description of the wide free-play card together when it is stretched", () => {
-    const start = rules.indexOf("@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait)");
+    const start = rules.indexOf("@media (max-width: 760px) and (min-height: 521px), (max-width: 1100px) and (orientation: portrait)");
     expect(start).toBeGreaterThan(-1);
     expect(rules.slice(start, start + 900)).toMatch(/\.mode-free\s*\{[^}]*align-content:\s*center/);
   });
 
   it("uses two columns on tablets held upright, and caps the card height when three sit in a row", () => {
-    expect(rules).toMatch(/@media \(max-width: 760px\), \(max-width: 1100px\) and \(orientation: portrait\)/);
+    expect(rules).toMatch(/@media \(max-width: 760px\) and \(min-height: 521px\), \(max-width: 1100px\) and \(orientation: portrait\)/);
     expect(rules).toMatch(
       /@media \(min-width: 761px\) and \(orientation: landscape\), \(min-width: 1101px\)\s*\{\s*\.mode-grid\s*\{[^}]*max-height/,
     );

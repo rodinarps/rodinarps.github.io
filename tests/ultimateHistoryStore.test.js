@@ -4,7 +4,8 @@ import { createUltimateRecord } from "../src/core/ultimateRecord.js";
 import { legalMoves } from "../src/core/ultimatePosition.js";
 import { createXoRecord } from "../src/core/xoRecord.js";
 import { XoGame } from "../src/core/xo.js";
-import { HISTORY_STORAGE_KEY, HistoryImportError, HistoryStore } from "../src/storage/historyStore.js";
+import { HISTORY_STORAGE_KEY, HistoryStore } from "../src/storage/historyStore.js";
+import { HistoryImportError } from "../src/storage/recordStore.js";
 import { MAX_STORED_ULTIMATE_ROUNDS, ULTIMATE_HISTORY_STORAGE_KEY, UltimateHistoryStore } from "../src/storage/ultimateHistoryStore.js";
 import { XO_HISTORY_STORAGE_KEY, XoHistoryStore } from "../src/storage/xoHistoryStore.js";
 

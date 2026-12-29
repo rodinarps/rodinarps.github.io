@@ -68,6 +68,9 @@ export class GameView {
     requireElement("#restart-button").addEventListener("click", handlers.onRestart);
     requireElement("#home-button").addEventListener("click", handlers.onHome);
     requireElement("#language-toggle").addEventListener("click", handlers.onToggleLanguage);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) handlers.onPageHidden();
+    });
   }
 
   // Screens

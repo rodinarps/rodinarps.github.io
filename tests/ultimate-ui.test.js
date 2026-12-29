@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ar } from "../src/i18n/ar.js";
 import { en } from "../src/i18n/en.js";
+import { HISTORY_ID_SUFFIXES, SCREEN_ID_SUFFIXES } from "../src/ui/notebookScreen.js";
 import { UX_BOARD_MARGIN, boardLinesMarkup } from "../src/ui/ultimateScreen.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -23,7 +24,14 @@ describe("the Ultimate X-O page in the HTML", () => {
 
   it("has every element the screen's code asks for", () => {
     const code = read("src/ui/ultimateScreen.js");
-    const ids = [...code.matchAll(/(?:requireElement|SoundToggle)\("#([a-z-]+)"/g)].map((match) => match[1]);
+    const own = [...code.matchAll(/requireElement\("#([a-z-]+)"/g)].map((match) => match[1]);
+    expect(own).toEqual(expect.arrayContaining(["ux-boards", "ux-lines"]));
+    const ids = [
+      ...own,
+      ...SCREEN_ID_SUFFIXES.map((suffix) => `ux-${suffix}`),
+      ...HISTORY_ID_SUFFIXES.map((suffix) => `uxh-${suffix}`),
+      "open-ux",
+    ];
     expect(ids.length).toBeGreaterThan(30);
     for (const id of ids) expect(html, id).toContain(`id="${id}"`);
   });

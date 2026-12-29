@@ -1,5 +1,5 @@
-import { XO_DIFFICULTIES, XO_MARKS, XO_OPPONENTS } from "./xo.js";
-import { generateMatchId } from "./record.js";
+import { XO_MARKS } from "./xo.js";
+import { createRoundRecord, hasRoundRecordFields, tallyRounds } from "./roundRecord.js";
 import { UX_BOARDS, UX_CELLS, applyMove, legalMoves, newPosition } from "./ultimatePosition.js";
 
 /*
@@ -12,7 +12,6 @@ import { UX_BOARDS, UX_CELLS, applyMove, legalMoves, newPosition } from "./ultim
 
 export const UX_RECORD_VERSION = 1;
 
-const MAX_ID_LENGTH = 64;
 const MOVES_PATTERN = /^(?:[0-8]{2})+$/;
 
 /**
@@ -32,33 +31,15 @@ export function replayUltimate(starter, moves) {
 }
 
 /** Turns the round that has just finished into the record that gets saved. */
-export function createUltimateRecord(game, { id = generateMatchId(), now = new Date() } = {}) {
-  return {
-    version: UX_RECORD_VERSION,
-    id,
-    playedAt: now.toISOString(),
-    opponent: game.opponent,
-    difficulty: game.opponent === "ai" ? game.difficulty : null,
-    starter: game.starter,
-    moves: game.moves.map((index) => `${Math.floor(index / 9)}${index % 9}`).join(""),
-  };
+export function createUltimateRecord(game, options) {
+  const moves = game.moves.map((index) => `${Math.floor(index / 9)}${index % 9}`).join("");
+  return createRoundRecord(UX_RECORD_VERSION, game, moves, options);
 }
 
 /** Runtime check for data read from storage or an imported file: it can be old, damaged or edited by hand. */
 export function isUltimateRecord(value) {
   if (typeof value !== "object" || value === null) return false;
-  const record = value;
-  return (
-    record.version === UX_RECORD_VERSION &&
-    typeof record.id === "string" &&
-    record.id.length > 0 &&
-    record.id.length <= MAX_ID_LENGTH &&
-    typeof record.playedAt === "string" &&
-    !Number.isNaN(Date.parse(record.playedAt)) &&
-    XO_OPPONENTS.includes(record.opponent) &&
-    (record.opponent === "ai" ? XO_DIFFICULTIES.includes(record.difficulty) : record.difficulty === null) &&
-    replayUltimate(record.starter, record.moves) !== null
-  );
+  return hasRoundRecordFields(value, UX_RECORD_VERSION) && replayUltimate(value.starter, value.moves) !== null;
 }
 
 /**
@@ -87,43 +68,9 @@ export function ultimateRecordOwners(record) {
  * - `vsPerson`: the rounds between two people.
  */
 export function computeUltimateStats(records) {
-  const vsComputer = { games: 0, wins: 0, losses: 0, draws: 0, bestStreak: 0 };
-  const levels = Object.fromEntries(XO_DIFFICULTIES.map((level) => [level, { games: 0, wins: 0, losses: 0, draws: 0 }]));
   const smallBoards = { won: 0, lost: 0, drawn: 0 };
   const cells = Array(9).fill(0);
-  const vsPerson = { games: 0, xWins: 0, oWins: 0, draws: 0 };
-  let streak = 0;
-
-  for (const record of records) {
-    const outcome = ultimateRecordOutcome(record);
-
-    if (record.opponent === "human") {
-      vsPerson.games += 1;
-      if (outcome === "x") vsPerson.xWins += 1;
-      else if (outcome === "o") vsPerson.oWins += 1;
-      else vsPerson.draws += 1;
-      continue;
-    }
-
-    const level = levels[record.difficulty];
-    vsComputer.games += 1;
-    level.games += 1;
-    if (outcome === "win") {
-      vsComputer.wins += 1;
-      level.wins += 1;
-      streak += 1;
-      vsComputer.bestStreak = Math.max(vsComputer.bestStreak, streak);
-    } else {
-      streak = 0;
-      if (outcome === "lose") {
-        vsComputer.losses += 1;
-        level.losses += 1;
-      } else {
-        vsComputer.draws += 1;
-        level.draws += 1;
-      }
-    }
-
+  const { vsComputer, levels, vsPerson } = tallyRounds(records, ultimateRecordOutcome, (record) => {
     const position = replayUltimate(record.starter, record.moves);
     for (let board = 0; board < UX_BOARDS; board += 1) {
       const owner = position.owners[board];
@@ -134,7 +81,6 @@ export function computeUltimateStats(records) {
     position.cells.forEach((mark, name) => {
       if (mark === "x") cells[name % 9] += 1;
     });
-  }
-
+  });
   return { rounds: records.length, vsComputer, levels, smallBoards, cells, vsPerson };
 }

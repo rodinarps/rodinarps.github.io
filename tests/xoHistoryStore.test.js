@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { HISTORY_STORAGE_KEY, HistoryImportError, HistoryStore } from "../src/storage/historyStore.js";
+import { HISTORY_STORAGE_KEY, HistoryStore } from "../src/storage/historyStore.js";
+import { HistoryImportError } from "../src/storage/recordStore.js";
 import { MAX_STORED_XO_ROUNDS, XO_HISTORY_STORAGE_KEY, XoHistoryStore } from "../src/storage/xoHistoryStore.js";
 
 class FakeStorage {

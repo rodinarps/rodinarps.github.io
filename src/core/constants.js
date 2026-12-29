@@ -18,3 +18,6 @@ export const LOW_TIME_THRESHOLD_SECONDS = 30;
 // History
 /** Backup files bigger than this are refused before they are even read. */
 export const MAX_IMPORT_BYTES = 5_000_000;
+
+/** The longest id a saved record may have. A longer one in an imported file means the file is damaged or made by hand. */
+export const MAX_RECORD_ID_LENGTH = 64;

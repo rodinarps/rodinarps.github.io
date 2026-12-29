@@ -44,7 +44,7 @@ new App(
   new UltimateScreen({ sound, history: new UltimateHistoryStore(storage) }),
 ).start();
 
-// The page is translated and drawn: show it (see public/early-language.js).
+// The page is translated and drawn: show it (see early-language.js).
 document.documentElement.removeAttribute("data-language-pending");
 
 setUpInstallButton(requireElement("#install-button"), () => sound.play("success"));

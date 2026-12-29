@@ -60,6 +60,7 @@ export class App {
       onRestart: () => this.requestRestart(),
       onHome: () => this.requestHome(),
       onToggleLanguage: () => this.toggleLanguage(),
+      onPageHidden: () => this.pauseForHiddenPage(),
     });
     this.soundToggle.bind(() => this.toggleSound());
     this.soundToggle.render(this.sound.enabled);
@@ -198,6 +199,15 @@ export class App {
       this.showBanner({ kind: "chooseMove" });
       this.startClock();
     }
+  }
+
+  /**
+   * A timed match must not run out while nobody is looking: a phone that is locked or a tab that is left in the
+   * background would cost the player their time (and the browser slows the clock of a hidden page anyway).
+   * So the match is paused, and the player resumes it with the pause button.
+   */
+  pauseForHiddenPage() {
+    if (this.match?.mode === "time" && this.match.status === "playing") this.togglePause();
   }
 
   finishMatch(match) {

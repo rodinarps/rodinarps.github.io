@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { ar } from "../src/i18n/ar.js";
 import { en } from "../src/i18n/en.js";
+import { HISTORY_ID_SUFFIXES, SCREEN_ID_SUFFIXES } from "../src/ui/notebookScreen.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const html = read("index.html");
@@ -71,12 +72,13 @@ describe("the X-O page in the HTML", () => {
   });
 
   it("has every element the screen's code asks for", () => {
-    const code = read("src/ui/xoScreen.js");
-    const ids = [...code.matchAll(/(?:requireElement|SoundToggle)\("#([a-z-]+)"/g)].map((match) => match[1]);
-    expect(ids.length).toBeGreaterThan(10);
-    for (const id of [...ids, "xo-label-x", "xo-label-o", "xo-label-draws", "xo-score-x", "xo-score-o", "xo-score-draws"]) {
-      expect(html, id).toContain(`id="${id}"`);
-    }
+    const ids = [
+      ...SCREEN_ID_SUFFIXES.map((suffix) => `xo-${suffix}`),
+      ...HISTORY_ID_SUFFIXES.map((suffix) => `xoh-${suffix}`),
+      "open-xo",
+    ];
+    expect(ids.length).toBeGreaterThan(30);
+    for (const id of ids) expect(html, id).toContain(`id="${id}"`);
   });
 
   it("says the same thing in the page as in the Arabic dictionary, and has every key in both languages", () => {

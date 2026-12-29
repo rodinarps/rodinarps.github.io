@@ -1,4 +1,4 @@
-/** English texts. Every key here must also exist in ar.ts (the compiler checks), with the same {placeholders}. */
+/** English texts. Every key here must also exist in ar.js, with the same {placeholders} (tests/i18n.test.js checks). */
 export const en = {
   "page.title": "RodinaRPS · Rock Paper Scissors",
   "page.description": "RodinaRPS: Rock Paper Scissors. Challenge the AI in timed or round-based matches.",

@@ -3,8 +3,7 @@ import { DEFAULT_DIFFICULTY, DIFFICULTY_PROFILES } from "./difficulty.js";
 import { predictNextMove } from "./predictors.js";
 import { counterTo, yieldTo } from "./rules.js";
 
-/** Returns a number in [0, 1). Injectable so tests can be deterministic. */
-
+/** A choice at random. `random` returns a number in [0, 1); it can be replaced so tests are deterministic. */
 export function pickRandomChoice(random = Math.random) {
   return CHOICES[Math.floor(random() * CHOICES.length)];
 }

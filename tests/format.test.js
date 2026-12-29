@@ -9,7 +9,7 @@ import {
   formatUltimateBackupFileName,
   formatXoBackupFileName,
 } from "../src/ui/format.js";
-import { HistoryImportError } from "../src/storage/historyStore.js";
+import { HistoryImportError } from "../src/storage/recordStore.js";
 import { buildBanner, finalBanner, importMessage, roundBanner, ultimateImportErrorMessage, xoImportErrorMessage, xoImportMessage } from "../src/ui/messages.js";
 
 describe("in English", () => {

@@ -1,7 +1,9 @@
 import { CHOICES } from "./constants.js";
 import { determineRoundResult } from "./rules.js";
 
-/** Guesses the player's NEXT move from the rounds already played, or `null` if it can't tell yet. */
+/*
+ * The predictors: each guesses the player's NEXT move from the rounds already played, or `null` if it can't tell yet.
+ */
 
 /** "Recent" means the last this-many rounds. */
 const RECENT_WINDOW = 6;

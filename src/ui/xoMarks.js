@@ -117,3 +117,11 @@ export function createMark(mark, seed = Math.floor(Math.random() * 2 ** 32)) {
   });
   return svg;
 }
+
+/** Puts a mark in a cell, or empties it. Only a mark that changes is replaced, so the ones already drawn are not drawn again. */
+export function setCellMark(cell, mark) {
+  if ((cell.dataset.mark ?? null) === mark) return;
+  cell.replaceChildren(...(mark ? [createMark(mark)] : []));
+  if (mark) cell.dataset.mark = mark;
+  else delete cell.dataset.mark;
+}

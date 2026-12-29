@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { HISTORY_STORAGE_KEY, HistoryImportError, HistoryStore, MAX_STORED_MATCHES } from "../src/storage/historyStore.js";
+import { HISTORY_STORAGE_KEY, HistoryStore, MAX_STORED_MATCHES } from "../src/storage/historyStore.js";
+import { HistoryImportError } from "../src/storage/recordStore.js";
 
 class FakeStorage {
   data = new Map();
