@@ -44,12 +44,13 @@ function setUp({ confirm = true } = {}) {
   const soundToggle = { bind: vi.fn(), render: vi.fn() };
   const xo = { bind: vi.fn(), renderSound: vi.fn(), refreshLanguage: vi.fn(), isOpen: false };
   const ultimate = { bind: vi.fn(), renderSound: vi.fn(), refreshLanguage: vi.fn(), isOpen: false };
+  const sudoku = { bind: vi.fn(), renderSound: vi.fn(), refreshLanguage: vi.fn(), isOpen: false };
   const view = spies({ confirm: vi.fn(() => confirm) });
 
-  const app = new App(view, settingsDialog, spies(), history, preferencesStore, { language: "ar", difficulty: "easy" }, sound, soundToggle, xo, ultimate);
+  const app = new App(view, settingsDialog, spies(), history, preferencesStore, { language: "ar", difficulty: "easy" }, sound, soundToggle, [xo, ultimate, sudoku]);
   app.start();
   sound.log.length = 0;
-  return { app, sound, settingsDialog, history, preferencesStore, soundToggle, view, xo, ultimate };
+  return { app, sound, settingsDialog, history, preferencesStore, soundToggle, view, xo, ultimate, sudoku };
 }
 
 /** Starts a match the way the player does: through the settings dialog. */

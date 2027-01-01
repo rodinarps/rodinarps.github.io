@@ -24,6 +24,7 @@
   <link rel="preload" href="src/assets/fonts/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="src/styles/main.css" />
   <link rel="stylesheet" href="src/styles/xo.css" />
+  <link rel="stylesheet" href="src/styles/sudoku.css" />
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
@@ -87,6 +88,10 @@
           <button class="xo-card" id="open-ux" type="button" aria-label="X-O الفائقة" data-i18n-aria-label="ux.card.aria">
             <span class="xo-card-mark" aria-hidden="true"><span class="xo-card-x">X</span>-<span class="xo-card-o">O</span></span>
             <span class="xo-card-title" aria-hidden="true" data-i18n="ux.card.title">الفائقة</span>
+          </button>
+          <button class="xo-card" id="open-su" type="button" aria-label="سودوكو" data-i18n-aria-label="su.card.aria">
+            <span class="xo-card-mark" aria-hidden="true"><span class="xo-card-x">9</span>×<span class="xo-card-o">9</span></span>
+            <span class="xo-card-title" aria-hidden="true" data-i18n="su.card.title">سودوكو</span>
           </button>
         </div>
         <div class="home-links">
@@ -370,6 +375,95 @@
       </section>
     </div>
     <p class="xo-toast" id="ux-toast" role="status" aria-live="polite"></p>
+  </section>
+
+
+  <section id="su-screen" class="xo-screen su-screen" data-view="game" role="dialog" aria-modal="true" aria-label="لعبة سودوكو" data-i18n-aria-label="su.screen.aria" hidden>
+    <div class="xo-paper">
+      <header class="xo-bar">
+        <button class="xo-icon-button" id="su-back" type="button" aria-label="العودة إلى الرئيسية" data-i18n-aria-label="xo.back"><span class="flip-rtl" data-icon="arrow-left" aria-hidden="true"></span></button>
+        <h2 class="xo-title su-title" id="su-title" tabindex="-1" data-i18n="su.title">سودوكو</h2>
+        <button class="xo-icon-button" id="su-sound-toggle" type="button" aria-label="الصوت" data-i18n-aria-label="sound.label" aria-pressed="true"><span data-icon="volume-2" aria-hidden="true"></span></button>
+      </header>
+
+      <div id="su-game-view" class="xo-game-view">
+        <div class="su-info">
+          <button class="su-level" id="su-level" type="button"></button>
+          <span class="su-mistakes" id="su-mistakes" hidden></span>
+          <span class="su-timer" id="su-timer" role="timer" aria-live="off" aria-label="الوقت المنقضي" data-i18n-aria-label="su.timer.aria">00:00</span>
+          <button class="xo-icon-button su-pause" id="su-pause" type="button" aria-label="إيقاف مؤقت"><span data-icon="pause" aria-hidden="true"></span></button>
+        </div>
+
+        <div class="xo-board-slot">
+          <div class="su-board" id="su-board" role="group" aria-label="لوح سودوكو" data-i18n-aria-label="su.board.aria"></div>
+          <div class="su-overlay" id="su-overlay" role="status" hidden>
+            <p class="su-overlay-title" id="su-overlay-title"></p>
+            <p class="su-overlay-note" id="su-overlay-note"></p>
+            <button class="xo-button xo-button-primary" id="su-overlay-action" type="button"></button>
+          </div>
+        </div>
+
+        <div class="su-pad" id="su-pad" role="group" aria-label="الأرقام" data-i18n-aria-label="su.pad.aria"></div>
+
+        <div class="su-tools">
+          <button class="su-tool" id="su-undo" type="button"><span data-icon="undo-2" aria-hidden="true"></span><span class="su-tool-label" data-i18n="su.undo">تراجع</span></button>
+          <button class="su-tool" id="su-erase" type="button"><span data-icon="eraser" aria-hidden="true"></span><span class="su-tool-label" data-i18n="su.erase">مسح</span></button>
+          <button class="su-tool" id="su-notes" type="button" aria-pressed="false"><span data-icon="pencil" aria-hidden="true"></span><span class="su-tool-label" data-i18n="su.notes">ملاحظات</span></button>
+          <button class="su-tool" id="su-fast" type="button" aria-pressed="false"><span data-icon="zap" aria-hidden="true"></span><span class="su-tool-label" data-i18n="su.fast">سريع</span></button>
+          <button class="su-tool" id="su-hint" type="button"><span data-icon="lightbulb" aria-hidden="true"></span><span class="su-tool-label" data-i18n="su.hint">تلميح</span><span class="su-badge" id="su-hint-left" aria-hidden="true"></span></button>
+        </div>
+
+        <div class="xo-actions">
+          <button class="xo-button xo-button-primary" id="su-new" type="button" data-i18n="su.newGame">لعبة جديدة</button>
+          <button class="xo-button" id="su-history-open" type="button" data-i18n="xo.history">السجل</button>
+        </div>
+      </div>
+
+      <section id="su-new-view" class="xo-history" aria-labelledby="su-new-title" hidden>
+        <h3 class="xo-history-title" id="su-new-title" tabindex="-1" data-i18n="su.new.title">لعبة جديدة</h3>
+        <div class="xo-choice su-levels" role="group" aria-labelledby="su-new-title">
+          <button class="xo-chip" type="button" data-level="easy" aria-pressed="true" data-i18n="su.level.easy">سهل</button>
+          <button class="xo-chip" type="button" data-level="medium" aria-pressed="false" data-i18n="su.level.medium">متوسط</button>
+          <button class="xo-chip" type="button" data-level="hard" aria-pressed="false" data-i18n="su.level.hard">صعب</button>
+          <button class="xo-chip" type="button" data-level="expert" aria-pressed="false" data-i18n="su.level.expert">خبير</button>
+        </div>
+        <label class="su-check"><input type="checkbox" id="su-show-errors" checked /><span data-i18n="su.new.showErrors">إظهار الأخطاء</span></label>
+        <p class="xo-history-note" data-i18n="su.new.showErrors.hint">عند إيقافه لا ترى أخطاءك ولا تُحتسب أي أخطاء.</p>
+        <p class="xo-history-note" data-i18n="su.new.note">تُحفظ اللعبة الحالية في السجل ويمكنك العودة إليها.</p>
+        <div class="xo-actions">
+          <button class="xo-button xo-button-primary" id="su-start" type="button" data-i18n="su.new.start">ابدأ</button>
+          <button class="xo-button" id="su-cancel" type="button" data-i18n="su.new.cancel">إلغاء</button>
+        </div>
+      </section>
+
+      <section id="su-history-view" class="xo-history" aria-labelledby="su-history-title" hidden>
+        <h3 class="xo-history-title" id="su-history-title" tabindex="-1" data-i18n="suh.title">سجل سودوكو</h3>
+
+        <div class="xo-stat-grid" role="group" aria-label="ملخص الألعاب" data-i18n-aria-label="suh.statsAria">
+          <div class="xo-stat"><strong class="xo-stat-value" id="suh-solved">0</strong><span class="xo-stat-label" data-i18n="suh.stat.solved">المحلولة</span></div>
+          <div class="xo-stat" data-tone="win"><strong class="xo-stat-value" id="suh-clean">0</strong><span class="xo-stat-label" data-i18n="suh.stat.clean">بلا أخطاء</span></div>
+          <div class="xo-stat" data-tone="lose"><strong class="xo-stat-value" id="suh-mistakes">0</strong><span class="xo-stat-label" data-i18n="suh.stat.mistakes">بأخطاء</span></div>
+          <div class="xo-stat"><strong class="xo-stat-value" id="suh-open">0</strong><span class="xo-stat-label" data-i18n="suh.stat.open">غير مكتملة</span></div>
+        </div>
+
+        <h4 class="xo-history-subheading" data-i18n="suh.records">أفضل الأوقات</h4>
+        <ul class="xo-level-list" id="suh-records"></ul>
+
+        <h4 class="xo-history-subheading" data-i18n="suh.games">الألعاب</h4>
+        <p class="xo-history-empty" id="suh-empty"></p>
+        <ul class="xo-game-list" id="suh-list" hidden></ul>
+        <p class="xo-history-note" id="suh-list-note" hidden></p>
+
+        <div class="xo-history-actions">
+          <button class="xo-button" id="suh-export" type="button"><span data-icon="download" aria-hidden="true"></span> <span data-i18n="history.export">تصدير نسخة احتياطية</span></button>
+          <button class="xo-button" id="suh-import" type="button"><span data-icon="upload" aria-hidden="true"></span> <span data-i18n="history.import">استيراد نسخة احتياطية</span></button>
+          <button class="xo-button" id="suh-clear" type="button"><span data-icon="trash-2" aria-hidden="true"></span> <span data-i18n="history.clear">مسح السجل</span></button>
+          <input id="suh-import-input" type="file" accept="application/json,.json" hidden />
+        </div>
+        <p class="xo-history-note" id="suh-note"></p>
+      </section>
+    </div>
+    <p class="xo-toast" id="su-toast" role="status" aria-live="polite"></p>
   </section>
 
 

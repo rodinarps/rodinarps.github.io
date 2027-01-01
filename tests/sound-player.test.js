@@ -289,6 +289,18 @@ describe("SoundPlayer", () => {
       expect(total).toBeLessThan(3);
     });
 
+    it("plays a cue of a chain higher when it asks for it, and the next one starts when the higher one is over", async () => {
+      const { player, context } = await unlockedPlayer();
+      const total = player.playSequence([{ cue: "su-write", detuneCents: 1200 }, "su-win"]);
+
+      const octaveUp = lengthOf("su-write") / 2; // an octave higher plays twice as fast
+      const [first, second] = context().sources;
+      expect(first.playbackRate.value).toBeCloseTo(2, 10);
+      expect(second.playbackRate.value).toBe(1);
+      expect(second.started[0]).toBeCloseTo(octaveUp + SEQUENCE_GAP_SECONDS, 10);
+      expect(total).toBeCloseTo(octaveUp + SEQUENCE_GAP_SECONDS + lengthOf("su-win"), 10);
+    });
+
     it("plays nothing for an empty chain", async () => {
       const { player, context } = await unlockedPlayer();
       expect(player.playSequence([])).toBe(0);

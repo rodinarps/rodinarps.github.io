@@ -1,7 +1,7 @@
 # RodinaRPS
 
 Rock Paper Scissors against an AI that learns your habits, in Arabic or
-English, with X-O and Ultimate X-O alongside. Made for my sister Rodina.
+English, with X-O, Ultimate X-O and Sudoku alongside. Made for my sister Rodina.
 
 Plain JavaScript and CSS: no framework, no build step, no tracking.
 
@@ -12,6 +12,9 @@ Plain JavaScript and CSS: no framework, no build step, no tracking.
 - **Arabic and English**, with a right-to-left layout.
 - **X-O and Ultimate X-O** (tic-tac-toe) on notebook-style screens, against
   the computer at the same four levels or against a second player.
+- **Sudoku** on a notebook-style page: four levels with one solution each,
+  pencil notes, undo, hints, fast mode, a clock that pauses, a saved game that
+  waits where you left it, and a history with best times.
 - **Match history:** totals, win rate and favorite moves, with backup export
   and import.
 - **Original sound effects**, with a button to turn them off.

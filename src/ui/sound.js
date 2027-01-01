@@ -176,12 +176,16 @@ export class SoundPlayer {
     return buffer.duration / rate;
   }
 
-  /** Plays cues one after the other with a short gap. Returns the seconds the whole chain lasts. */
+  /**
+   * Plays cues one after the other with a short gap. A cue is its name, or `{ cue, detuneCents }` for a cue that is
+   * played higher. Returns the seconds the whole chain lasts.
+   */
   playSequence(cues, { gap = SEQUENCE_GAP_SECONDS, delay = 0 } = {}) {
     let offset = delay;
-    for (const cue of cues) {
-      this.play(cue, { delay: offset });
-      offset += this.durationOf(cue) + gap;
+    for (const entry of cues) {
+      const { cue, detuneCents = 0 } = typeof entry === "string" ? { cue: entry } : entry;
+      this.play(cue, { delay: offset, detuneCents });
+      offset += this.durationOf(cue) / 2 ** (detuneCents / 1200) + gap; // a higher cue plays faster, so it is shorter
     }
     return Math.max(0, offset - gap - delay);
   }

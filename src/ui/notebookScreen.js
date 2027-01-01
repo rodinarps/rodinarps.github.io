@@ -1,31 +1,22 @@
-import { MAX_IMPORT_BYTES, TOAST_DURATION_MS } from "../core/constants.js";
 import { xoSittingCues } from "../core/sounds.js";
 import { XO_AI_DELAY_MS } from "../core/xo.js";
 import { sittingControls, sittingOutcome } from "../core/xoSession.js";
 import { t } from "../i18n/index.js";
 import { DelayedAction } from "../utils/timers.js";
-import { requireElement } from "./dom.js";
-import { downloadTextFile } from "./download.js";
 import { formatPercent } from "./format.js";
 import { xoImportMessage } from "./messages.js";
 import { renderHeat, renderLevels, renderRounds, roundSetup } from "./notebookHistory.js";
-import { SoundToggle } from "./soundToggle.js";
+import { HISTORY_IO_ID_SUFFIXES, PAPER_ID_SUFFIXES, PaperScreen } from "./paperScreen.js";
 import { strikePath } from "./strike.js";
-
-/** The sound that goes with each kind of notice on these screens (the wooden family, not the other game's bells). */
-const NOTICE_CUE = { success: "xo-saved", error: "xo-blocked" };
 
 /** The ids a notebook screen needs in the page, after the prefix of its game: "xo" gives "xo-screen", "ux" gives "ux-screen". */
 export const SCREEN_ID_SUFFIXES = [
-  "screen", "title", "back", "status", "hint", "strike-path", "difficulty-group", "game-view", "history-view", "history-title",
-  "history-open", "toast", "end", "new-round", "sound-toggle", "label-x", "label-o", "label-draws", "score-x", "score-o", "score-draws",
+  ...PAPER_ID_SUFFIXES, "status", "hint", "strike-path", "difficulty-group", "end", "new-round", "label-x", "label-o", "label-draws", "score-x",
+  "score-o", "score-draws",
 ];
 
 /** The same for its history page, after the prefix of the history: "xoh" gives "xoh-games", "uxh" gives "uxh-games". */
-export const HISTORY_ID_SUFFIXES = [
-  "games", "wins", "losses", "winrate", "summary", "levels", "heat", "list", "empty", "list-note", "export", "clear", "import",
-  "import-input", "note",
-];
+export const HISTORY_ID_SUFFIXES = ["games", "wins", "losses", "winrate", "summary", "levels", "heat", "list", "empty", "list-note", ...HISTORY_IO_ID_SUFFIXES];
 
 /**
  * What tells one notebook game from the other, as plain data and pure functions. What has to touch the page is in the
@@ -54,68 +45,41 @@ export const HISTORY_ID_SUFFIXES = [
  * - `roundView(record)`: how a saved round is drawn in the history.
  * - `extraSummary(stats)` and `buildBoard()`: optional.
  */
-export class NotebookScreen {
+export class NotebookScreen extends PaperScreen {
   /** True while the result of the whole sitting is on screen, after "End game". */
   ended = false;
   /** The winning line that is drawn on the board now, so a redraw for a new language does not restart its animation. */
   drawnLine = null;
-  /** "game" or "history". */
-  view = "game";
   warnedAboutStorage = false;
 
   aiTimer = new DelayedAction();
-  toastTimer = new DelayedAction();
 
   /**
    * @param {NotebookKind} kind
-   * @param {object} options
+   * @param {object} options What `PaperScreen` takes, and:
    * @param {(settings: { opponent: string, difficulty: string }) => object} options.createGame Makes the game of a new sitting.
    */
-  constructor(kind, { createGame, sound, history, now = () => new Date(), confirm = (question) => window.confirm(question), download = downloadTextFile }) {
-    this.kind = kind;
+  constructor(kind, { createGame, ...options }) {
+    super({ ...kind, historyIds: HISTORY_ID_SUFFIXES, importMessage: xoImportMessage }, options);
     this.createGame = createGame;
-    this.sound = sound;
-    this.history = history;
-    this.now = now;
-    this.confirm = confirm;
-    this.download = download;
     this.game = createGame({ opponent: "ai", difficulty: "medium" });
 
-    const own = (suffix) => requireElement(`#${kind.prefix}-${suffix}`);
-    this.screen = own("screen");
-    this.opener = requireElement(`#${kind.openerId}`);
-    this.shell = requireElement(".app-shell");
-    this.title = own("title");
-    this.backButton = own("back");
-    this.status = own("status");
-    this.hint = own("hint");
-    this.strike = own("strike-path");
-    this.difficultyGroup = own("difficulty-group");
-    this.gameView = own("game-view");
-    this.historyView = own("history-view");
-    this.historyTitle = own("history-title");
-    this.historyOpener = own("history-open");
-    this.toast = own("toast");
-    this.endButton = own("end");
-    this.newRoundButton = own("new-round");
-    this.soundToggle = new SoundToggle(`#${kind.prefix}-sound-toggle`);
+    this.status = this.element("status");
+    this.hint = this.element("hint");
+    this.strike = this.element("strike-path");
+    this.difficultyGroup = this.element("difficulty-group");
+    this.endButton = this.element("end");
+    this.newRoundButton = this.element("new-round");
     this.opponentButtons = [...this.screen.querySelectorAll("[data-opponent]")];
     this.difficultyButtons = [...this.screen.querySelectorAll("[data-difficulty]")];
     this.scoreElements = {
-      labelX: own("label-x"),
-      labelO: own("label-o"),
-      labelDraws: own("label-draws"),
-      x: own("score-x"),
-      o: own("score-o"),
-      draws: own("score-draws"),
+      labelX: this.element("label-x"),
+      labelO: this.element("label-o"),
+      labelDraws: this.element("label-draws"),
+      x: this.element("score-x"),
+      o: this.element("score-o"),
+      draws: this.element("score-draws"),
     };
-
-    const historyElement = (suffix) => requireElement(`#${kind.historyPrefix}-${suffix}`);
-    this.historyElements = Object.fromEntries(HISTORY_ID_SUFFIXES.map((suffix) => [suffix, historyElement(suffix)]));
-  }
-
-  get isOpen() {
-    return !this.screen.hidden;
   }
 
   // Hooks for the games (see the description of the class)
@@ -150,60 +114,29 @@ export class NotebookScreen {
 
   bind({ onToggleSound }) {
     this.buildBoard();
+    this.bindPaper({ onToggleSound });
 
-    this.opener.addEventListener("click", () => this.open());
-    this.backButton.addEventListener("click", () => this.goBack());
     this.endButton.addEventListener("click", () => this.endGame());
     this.newRoundButton.addEventListener("click", () => this.onNewRoundButton());
     this.historyOpener.addEventListener("click", () => this.showHistory());
-    this.soundToggle.bind(onToggleSound);
-
     for (const button of this.opponentButtons) button.addEventListener("click", () => this.setOpponent(button.dataset.opponent));
     for (const button of this.difficultyButtons) button.addEventListener("click", () => this.setDifficulty(button.dataset.difficulty));
     this.cells.forEach((cell, index) => cell.addEventListener("click", () => this.onCell(index)));
-    this.screen.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") this.goBack();
-    });
-
-    const { export: exportButton, clear, import: importButton, "import-input": importInput } = this.historyElements;
-    exportButton.addEventListener("click", () => this.exportHistory());
-    clear.addEventListener("click", () => this.clearHistory());
-    importButton.addEventListener("click", () => importInput.click());
-    importInput.addEventListener("change", () => {
-      const file = importInput.files?.[0];
-      importInput.value = ""; // so choosing the same file again still counts as a change
-      if (file) void this.importHistory(file);
-    });
     this.render();
   }
 
   // Opening, closing and turning the page
 
-  open() {
-    if (this.isOpen) return;
-    this.sound.stopAll();
-    this.sound.play("xo-new"); // a page is turned
-    this.screen.hidden = false;
-    this.shell.inert = true; // nothing behind the page can be reached by keyboard or screen reader while it is open
-    document.body.classList.add("xo-open");
-    this.setView("game");
-    this.title.focus();
+  onOpened() {
     this.scheduleAi();
   }
 
   /** Leaves the page for the home screen. The sitting is over, so the next visit starts with an empty score. */
   close() {
     this.cancelTimers();
-    this.toastTimer.cancel();
-    this.toast.classList.remove("visible");
     this.ended = false;
     this.game = this.createGame({ opponent: this.game.opponent, difficulty: this.game.difficulty });
-    this.screen.hidden = true;
-    this.shell.inert = false;
-    document.body.classList.remove("xo-open");
-    this.sound.stopAll();
-    this.sound.play("xo-tap");
-    this.opener.focus({ preventScroll: true });
+    this.hidePage();
   }
 
   /** Back one step: from the history to the game as it was left, and from the game the game is ended (see `endGame`). */
@@ -227,16 +160,6 @@ export class NotebookScreen {
     this.sound.play("xo-new");
     this.setView("history");
     this.historyTitle.focus();
-  }
-
-  setView(view) {
-    this.view = view;
-    this.screen.dataset.view = view; // the stylesheet lets only the history scroll
-    this.gameView.hidden = view !== "game";
-    this.historyView.hidden = view !== "history";
-    this.screen.scrollTop = 0;
-    this.render();
-    if (view === "history") this.renderHistory();
   }
 
   // Playing
@@ -377,54 +300,7 @@ export class NotebookScreen {
     this.notify(t("xoh.notSaved"), "error", afterSeconds); // after the sounds of the move, so it does not cut them
   }
 
-  exportHistory() {
-    if (this.history.list().length === 0) {
-      this.notify(t("msg.nothingToExport"), "error");
-      return;
-    }
-    this.download(this.kind.backupFileName(this.now()), this.history.exportJson());
-    this.notify(t("msg.backupDownloaded"), "success");
-  }
-
-  async importHistory(file) {
-    if (file.size > MAX_IMPORT_BYTES) {
-      this.notify(t("msg.fileTooLarge"), "error");
-      return;
-    }
-    try {
-      const summary = this.history.importJson(await file.text());
-      this.renderHistory();
-      this.notify(xoImportMessage(summary), "success");
-    } catch (error) {
-      this.notify(this.kind.importErrorMessage(error), "error");
-    }
-  }
-
-  clearHistory() {
-    if (!this.confirm(t(this.kind.clearConfirmKey))) return;
-    const cleared = this.history.clear();
-    this.renderHistory();
-    this.notify(t(cleared ? "msg.historyCleared" : "msg.historyNotCleared"), cleared ? "success" : "error");
-  }
-
-  /** A note on the page, with the sound that says whether it is good news or not. */
-  notify(message, tone, afterSeconds = 0) {
-    this.toast.textContent = message;
-    this.toast.classList.add("visible");
-    this.toastTimer.schedule(() => this.toast.classList.remove("visible"), TOAST_DURATION_MS);
-    this.sound.play(NOTICE_CUE[tone], { delay: afterSeconds });
-  }
-
   // Drawing the screen
-
-  refreshLanguage() {
-    this.render();
-    if (this.view === "history") this.renderHistory();
-  }
-
-  renderSound(enabled) {
-    this.soundToggle.render(enabled);
-  }
 
   render() {
     const { game } = this;

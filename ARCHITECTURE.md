@@ -54,15 +54,18 @@ tests/                 Vitest suite
 | `core/xo.js`, `xoRecord.js` | X-O rules, the computer's levels, saved rounds |
 | `core/roundRecord.js` | What the saved rounds of X-O and Ultimate X-O have in common: the fields around the moves, their check, the statistics of how rounds ended |
 | `core/ultimate*.js` | Ultimate X-O: position, game, computer, saved rounds |
+| `core/sudoku.js`, `sudokuGame.js`, `sudokuRecord.js` | Sudoku: the solver and the generator of puzzles; one game (digits, notes, undo, hints, mistakes); what is saved and the numbers of the history |
 | `core/sounds.js` | Which sound belongs to which event, with its loudness |
 | `ui/view.js`, `settingsDialog.js`, `historyView.js` | The Rock Paper Scissors screen, its settings dialog and its history |
 | `ui/notebookScreen.js` | The page of a notebook game, with everything X-O and Ultimate X-O do the same way (turns, computer, sitting, history, backups) |
+| `ui/paperScreen.js` | A page of notebook paper, for all three games: opening and closing, views, notes, sound button, backups |
 | `ui/xoScreen.js`, `ultimateScreen.js` | The two games on that page: only their boards, their sounds and their status lines |
+| `ui/sudokuScreen.js` | The Sudoku page: board, digits, tools, clock, new game page and history |
 | `ui/notebookHistory.js`, `strike.js` | The history lists and heat map of the X-O games; the pencil line through a winning row |
 | `ui/sound.js`, `soundToggle.js` | Sound player and the speaker button |
 | `ui/language.js`, `icons.js`, `iconSvg.js` | Language and direction switch; inline SVG icons |
 | `storage/recordStore.js` | The shared way a history is saved, listed, exported and imported |
-| `storage/historyStore.js`, `xoHistoryStore.js`, `ultimateHistoryStore.js`, `preferences.js` | What differs per game (key, file shape); the remembered language, level and sound setting |
+| `storage/historyStore.js`, `xoHistoryStore.js`, `ultimateHistoryStore.js`, `sudokuHistoryStore.js`, `preferences.js` | What differs per game (key, file shape); the remembered language, level and sound setting |
 
 ## Rock Paper Scissors
 
@@ -93,6 +96,23 @@ The player is X against the computer, or two people share the device.
   other, with fixed random numbers, and fail if a level stops beating the one
   below it.
 
+## Sudoku
+
+* **Levels are the number of givens** (`SUDOKU_CLUES` in `sudoku.js`): 42, 35,
+  29 and 24. The generator takes digits out of a full board one at a time and
+  keeps a digit whenever taking it out would leave more than one solution, so
+  every puzzle has exactly one. A puzzle is made in a few milliseconds.
+* **A game is saved while it is played**, as the puzzle, what is written, the
+  notes, the mistakes, the hints and the seconds. The solution is not saved: it
+  is worked out again when the game is opened, so a damaged game is refused.
+* **Mistakes are counted only in a game that shows them.** A game that hides
+  them sounds and looks the same for a right digit and a wrong one (see
+  `sudokuDigitCues` in `sounds.js`).
+* **The clock runs only while the game is on screen** and not paused. Hiding
+  the page pauses it, and a game that is taken up again waits paused.
+* **The sound of a digit is one file** (`su-write`), played higher for a bigger
+  digit: the player can pitch it, as the countdown already does.
+
 ## Saved data
 
 Everything is in `localStorage`, behind a wrapper that survives browsers where
@@ -103,13 +123,15 @@ touching storage throws.
 | `rodinarps:history` | Rock Paper Scissors matches | Newest 500 |
 | `rodinarps:xo-history` | X-O rounds | Newest 500 |
 | `rodinarps:ultimate-history` | Ultimate X-O rounds | Newest 500 |
+| `rodinarps:sudoku-history` | Sudoku games, solved or not | Newest 200 |
+| `rodinarps:sudoku-state` | Which game is open, and what a new game starts with | — |
 | `rodinarps:preferences` | Language, level, sound | — |
 
 * **A record is its replay.** An X-O round is saved as who started and the
   cells played in order; the board, winner and result are worked out when
   needed. Every record is replayed when it is read, so an edited or damaged
   entry is refused.
-* **The three histories never mix.** Each backup names its game, and the
+* **The four histories never mix.** Each backup names its game, and the
   other stores reject it.
 * **Backups** are exported and imported as JSON files through the same checks.
   Older record shapes are upgraded when read.

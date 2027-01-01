@@ -102,6 +102,21 @@ export function xoImportErrorMessage(error) {
   return importFailureMessage(error, XO_IMPORT_ERROR_TEXT);
 }
 
+const SUDOKU_IMPORT_ERROR_TEXT = {
+  "invalid-file": "suh.import.invalidFile",
+  "unsupported-version": "import.unsupportedVersion",
+  "save-failed": "suh.import.saveFailed",
+};
+
+/** The same messages for the Sudoku history: its records are "games". */
+export function sudokuImportMessage(summary) {
+  return summarizeImport(summary, "suh.import.done");
+}
+
+export function sudokuImportErrorMessage(error) {
+  return importFailureMessage(error, SUDOKU_IMPORT_ERROR_TEXT);
+}
+
 /** The same for the Ultimate X-O history: only the wording of "this is not a backup of it" is its own. */
 export function ultimateImportErrorMessage(error) {
   return error instanceof HistoryImportError && error.code === "invalid-file" ? t("uxh.import.invalidFile") : xoImportErrorMessage(error);

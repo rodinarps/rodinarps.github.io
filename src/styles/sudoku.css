@@ -1,0 +1,236 @@
+/*
+ * Sudoku: a page of the notebook (the page, the bar, the buttons and the history lists are in xo.css) with a board of
+ * 81 cells, a row of digits and a row of tools. Digits that came with the puzzle are in ink, the player's are in blue
+ * pencil, mistakes are red, and what is selected is marked with a highlighter.
+ */
+
+.su-screen {
+  --su-line: rgba(43, 42, 51, .35);
+  --su-peer: rgba(43, 42, 51, .06);
+  --su-same: rgba(255, 214, 90, .6);
+  --su-wrong-wash: rgba(194, 65, 45, .16);
+  --xo-gap: clamp(.3rem, 1.2dvh, .625rem);
+  --xo-edge: clamp(.5rem, 1.6dvh, 1rem);
+}
+.su-title { direction: inherit; font-size: 1.5rem; }
+
+/* The row above the board: the level, the mistakes, the time, and pause */
+
+.su-info { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; }
+.su-level {
+  padding: .2rem .75rem;
+  border: 2px solid var(--xo-ink);
+  border-radius: .7rem .55rem .8rem .5rem;
+  color: var(--xo-ink);
+  background: var(--xo-card);
+  font: 700 .95rem/1.4 var(--xo-display);
+  cursor: pointer;
+}
+.su-mistakes { color: var(--xo-red); font: 700 .9rem/1.4 var(--xo-body); }
+.su-mistakes[data-clean] { color: var(--xo-muted); }
+.su-timer { margin-inline-start: auto; font: 700 1.15rem/1 var(--xo-display); font-variant-numeric: tabular-nums; direction: ltr; }
+.su-pause { width: 2.25rem; height: 2.25rem; }
+
+/* The board, as big as the slot lets it be (see xo.css) */
+
+.su-screen .xo-board-slot { --su-size: min(100%, 26rem, 55vh); }
+@supports (container-type: size) {
+  .su-screen .xo-board-slot { --su-size: min(100cqw, 100cqh, var(--xo-board-max, 26rem)); }
+}
+.su-board {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  box-sizing: border-box;
+  width: var(--su-size);
+  aspect-ratio: 1 / 1;
+  border: 3px solid var(--xo-ink);
+  border-radius: .35rem;
+  background: var(--xo-card);
+  direction: ltr;
+}
+.su-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--su-line);
+  border-bottom: 1px solid var(--su-line);
+  color: var(--xo-blue);
+  background: transparent;
+  font: 700 calc(var(--su-size) / 15) / 1 var(--xo-display);
+  cursor: pointer;
+}
+/* The thick lines between the boxes, and no line against the frame */
+.su-cell:nth-child(9n + 3),
+.su-cell:nth-child(9n + 6) { border-right: 2px solid var(--xo-ink); }
+.su-cell:nth-child(n + 19):nth-child(-n + 27),
+.su-cell:nth-child(n + 46):nth-child(-n + 54) { border-bottom: 2px solid var(--xo-ink); }
+.su-cell:nth-child(9n) { border-right: 0; }
+.su-cell:nth-child(n + 73) { border-bottom: 0; }
+
+.su-cell[data-given] { color: var(--xo-ink); font-weight: 800; }
+.su-cell[data-peer] { background: var(--su-peer); }
+.su-cell[data-same] { background: var(--su-same); }
+.su-cell[data-wrong] { color: var(--xo-red); background: var(--su-wrong-wash); }
+.su-cell[data-selected] { background: var(--xo-note); box-shadow: inset 0 0 0 2px var(--xo-ink); }
+
+/* Pencil notes: the digits 1 to 9 in their places in a small 3 by 3 */
+.su-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 6%;
+  box-sizing: border-box;
+  color: var(--xo-muted);
+  font: 600 calc(var(--su-size) / 40) / 1 var(--xo-body);
+  place-items: center;
+}
+.su-board[data-paused] .su-cell { visibility: hidden; }
+
+/* Over the board while the game is paused or solved */
+.su-overlay {
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  gap: .6rem;
+  box-sizing: border-box;
+  width: var(--su-size);
+  height: var(--su-size);
+  padding: 1rem;
+  text-align: center;
+  border: 3px solid var(--xo-ink);
+  border-radius: .35rem;
+  background: var(--xo-paper);
+  background-image: var(--xo-squares);
+  background-size: 1.25rem 1.25rem;
+}
+.su-overlay[hidden] { display: none; }
+.su-overlay-title { margin: 0; font: 700 1.3rem/1.4 var(--xo-display); }
+.su-overlay-note { margin: 0; font: 600 .9rem/1.6 var(--xo-body); color: var(--xo-muted); white-space: pre-line; }
+.su-overlay[data-tone="record"] .su-overlay-note { color: var(--xo-red); }
+
+/* The digits */
+
+/* The digits always run from 1 on the left to 9 on the right, in Arabic too, as they do on any keypad or keyboard */
+.su-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: .25rem; container-type: inline-size; direction: ltr; }
+.su-key {
+  position: relative;
+  min-width: 0;
+  min-height: clamp(2.5rem, 6dvh, 3rem);
+  padding: 0;
+  border: 2px solid var(--xo-ink);
+  border-radius: .6rem .5rem .65rem .45rem;
+  color: var(--xo-blue);
+  background: var(--xo-card);
+  font: 700 1.3rem/1 var(--xo-display);
+  cursor: pointer;
+}
+.su-key[aria-pressed="true"] { color: var(--xo-paper); background: var(--xo-ink); }
+.su-key[aria-disabled="true"] { opacity: .35; }
+.su-key-left { position: absolute; bottom: .1rem; inset-inline-end: .2rem; font: 600 .5rem/1 var(--xo-body); color: var(--xo-muted); }
+.su-key[aria-pressed="true"] .su-key-left { color: var(--xo-paper); }
+@container (max-width: 20rem) {
+  .su-key-left { display: none; }
+}
+@container (max-width: 17rem) {
+  .su-pad { grid-template-columns: repeat(5, 1fr); }
+}
+
+/* The tools: undo, erase, notes, fast mode and hint */
+
+.su-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: .25rem; }
+.su-tool {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .15rem;
+  min-width: 0;
+  padding: .3rem .1rem;
+  border: 2px solid transparent;
+  border-radius: .7rem;
+  color: var(--xo-ink);
+  background: transparent;
+  font: 600 .7rem/1.1 var(--xo-body);
+  cursor: pointer;
+}
+.su-tool svg { width: 1.35rem; height: 1.35rem; }
+.su-tool-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.su-tool[aria-pressed="true"] { border-color: var(--xo-ink); background: var(--xo-note); }
+.su-tool[aria-disabled="true"] { opacity: .35; }
+.su-badge {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 18%;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding-inline: .2rem;
+  box-sizing: border-box;
+  border-radius: 1rem;
+  color: var(--xo-paper);
+  background: var(--xo-red);
+  font: 700 .65rem/1.1rem var(--xo-body);
+  text-align: center;
+}
+.su-badge:empty { display: none; }
+
+/* The new game page */
+
+.su-levels { flex-wrap: wrap; }
+.su-check { display: flex; align-items: center; gap: .6rem; font: 600 1rem/1.4 var(--xo-body); cursor: pointer; }
+.su-check input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--xo-ink); }
+
+/* The history: when each best time was made, and the games, newest first, grouped by day */
+
+.su-record-meta { display: flex; flex-wrap: wrap; gap: .15rem .75rem; font-size: .8rem; color: var(--xo-muted); }
+.su-day { margin: .4rem 0 0; font: 700 .85rem/1.4 var(--xo-display); color: var(--xo-muted); list-style: none; }
+.su-game-row { padding: 0; }
+.su-game-row button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: .75rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: .5rem .75rem;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.su-mini {
+  display: grid;
+  grid-template-columns: repeat(9, .3rem);
+  grid-auto-rows: .3rem;
+  gap: 1px;
+  padding: .2rem;
+  border: 2px solid var(--xo-ink);
+  border-radius: .4rem;
+  direction: ltr;
+}
+.su-mini i { border-radius: 50%; }
+.su-mini i[data-kind="given"] { background: var(--xo-ink); }
+.su-mini i[data-kind="value"] { background: var(--xo-blue); }
+
+/* A phone held on its side: the digits go in rows of five in the narrow column (see xo.css for the two columns) */
+@media (orientation: landscape) and (max-height: 600px) {
+  .su-screen[data-view="game"] :is(.su-info, .su-pad, .su-tools) { grid-column: 1; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .su-screen[data-view="game"] .su-info { min-height: 2rem; }
+  .su-screen[data-view="game"] .su-tool-label { display: none; }
+  .su-screen[data-view="game"] .su-key { min-height: 2.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .su-cell { transition: none; }
+}

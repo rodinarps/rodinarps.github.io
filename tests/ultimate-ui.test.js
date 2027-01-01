@@ -9,7 +9,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf
 const html = read("index.html");
 const css = read("src/styles/xo.css");
 const rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
-const screen = html.slice(html.indexOf('<section id="ux-screen"'), html.indexOf('<dialog id="settings-dialog"'));
+const screen = html.slice(html.indexOf('<section id="ux-screen"'), html.indexOf('<section id="su-screen"'));
 const xoScreen = html.slice(html.indexOf('<section id="xo-screen"'), html.indexOf('<section id="ux-screen"'));
 
 describe("the Ultimate X-O page in the HTML", () => {

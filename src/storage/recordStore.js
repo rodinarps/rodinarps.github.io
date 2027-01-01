@@ -64,6 +64,11 @@ export class RecordStore {
     return this.write([...records, record]);
   }
 
+  /** Saves a record in place of the one with the same id, or adds it. For a record that changes while it is kept. Returns `false` if it could not be saved. */
+  save(record) {
+    return this.write([...this.list().filter((saved) => saved.id !== record.id), record]);
+  }
+
   /** Returns `false` if the history could not be deleted. */
   clear() {
     if (!this.storage) return false;

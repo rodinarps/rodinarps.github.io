@@ -17,6 +17,11 @@ import {
   roundCue,
   soundFileName,
   stepCue,
+  SUDOKU_DIGIT_CENTS,
+  sudokuDigitCues,
+  sudokuHintCues,
+  sudokuPauseCue,
+  sudokuWriteCue,
   ultimateMoveCues,
   xoEndCues,
   xoMarkCue,
@@ -160,8 +165,69 @@ describe("the sounds of X-O", () => {
   });
 });
 
+describe("the sounds of Sudoku", () => {
+  const right = { correct: true, completed: [], solved: false };
+
+  it("sounds a bigger digit higher, on the notes of one scale, so digits can be told apart by ear", () => {
+    expect(SUDOKU_DIGIT_CENTS).toHaveLength(9);
+    for (let digit = 2; digit <= 9; digit += 1) {
+      const step = SUDOKU_DIGIT_CENTS[digit - 1] - SUDOKU_DIGIT_CENTS[digit - 2];
+      expect([200, 300], `${digit - 1} to ${digit}`).toContain(step); // whole tones and minor thirds: C D E G A
+    }
+    expect(sudokuWriteCue(1)).toEqual({ cue: "su-write", detuneCents: 0 });
+    expect(sudokuWriteCue(9)).toEqual({ cue: "su-write", detuneCents: 1900 });
+  });
+
+  it("follows a wrong digit with the falling sound, and a right digit that completes a unit with the rising one", () => {
+    expect(sudokuDigitCues(4, right, true)).toEqual([sudokuWriteCue(4)]);
+    expect(sudokuDigitCues(4, { ...right, correct: false }, true)).toEqual([sudokuWriteCue(4), "su-wrong"]);
+    expect(sudokuDigitCues(4, { ...right, completed: ["row"] }, true)).toEqual([sudokuWriteCue(4), "su-done"]);
+    expect(sudokuDigitCues(4, { ...right, completed: ["row", "column", "box"] }, true)).toEqual([sudokuWriteCue(4), "su-done"]);
+  });
+
+  it("sounds the same for every digit of a game that hides its mistakes, until the puzzle is solved", () => {
+    const hidden = (result) => sudokuDigitCues(7, result, false);
+    expect(hidden(right)).toEqual([sudokuWriteCue(7)]);
+    expect(hidden({ ...right, correct: false })).toEqual([sudokuWriteCue(7)]);
+    expect(hidden({ ...right, completed: ["box"] })).toEqual([sudokuWriteCue(7)]);
+    expect(hidden({ correct: true, completed: ["row", "column", "box"], solved: true })).toEqual([sudokuWriteCue(7), "su-win"]);
+  });
+
+  it("ends the puzzle with the win, and nothing between", () => {
+    for (const showErrors of [true, false]) {
+      expect(sudokuDigitCues(2, { correct: true, completed: ["row", "column", "box"], solved: true }, showErrors)).toEqual([sudokuWriteCue(2), "su-win"]);
+    }
+  });
+
+  it("sounds a hint, and then what it completed", () => {
+    expect(sudokuHintCues({ completed: [], solved: false })).toEqual(["su-hint"]);
+    expect(sudokuHintCues({ completed: ["box"], solved: false })).toEqual(["su-hint", "su-done"]);
+    expect(sudokuHintCues({ completed: ["box"], solved: true })).toEqual(["su-hint", "su-win"]);
+  });
+
+  it("uses mirrored sounds for pausing and resuming", () => {
+    expect(sudokuPauseCue(true)).toBe("su-pause");
+    expect(sudokuPauseCue(false)).toBe("su-resume");
+  });
+
+  it("has its own group of cues, none of them shared with the other games", () => {
+    const own = SOUND_CUE_IDS.filter((cue) => cue.startsWith("su-"));
+    expect(own).toHaveLength(10);
+    for (const cue of own) expect(SOUND_CUES[cue].group, cue).toMatch(/^su-/);
+    for (const cue of SOUND_CUE_IDS.filter((id) => !id.startsWith("su-"))) expect(SOUND_CUES[cue].group, cue).not.toMatch(/^su-/);
+  });
+
+  it("keeps the longest chain of cues under 3 seconds", () => {
+    const seconds = (cue) => SOUND_CUES[cue].maxMs / 1000;
+    const chain = (cues) => cues.reduce((sum, cue) => sum + seconds(cue), 0) + SEQUENCE_GAP_SECONDS * (cues.length - 1);
+    expect(chain(["su-write", "su-win"])).toBeLessThan(3);
+    expect(chain(["su-hint", "su-win"])).toBeLessThan(3);
+    expect(chain(["su-write", "su-wrong"])).toBeLessThan(3);
+  });
+});
+
 describe("every cue is used, and the game plays only cues that exist", () => {
-  const app = ["src/app.js", "src/ui/notebookScreen.js", "src/ui/xoScreen.js", "src/ui/ultimateScreen.js"].map(read).join("");
+  const app = ["src/app.js", "src/ui/paperScreen.js", "src/ui/notebookScreen.js", "src/ui/xoScreen.js", "src/ui/ultimateScreen.js", "src/ui/sudokuScreen.js"].map(read).join("");
 
   it("has no cue that nothing plays", () => {
     const quoted = [...app.matchAll(/"([a-z]+(?:-[a-z]+)*)"/g)].map((match) => match[1]).filter(isSoundCue);
@@ -172,6 +238,9 @@ describe("every cue is used, and the game plays only cues that exist", () => {
       pauseCue(true), pauseCue(false),
       countdownCue(LOW_TIME_THRESHOLD_SECONDS).cue, countdownCue(1).cue,
       xoMarkCue("x"), xoMarkCue("o"), ...xoEndCues("win"), ...xoEndCues("lose"), ...xoEndCues("draw"),
+      sudokuWriteCue(1).cue, ...sudokuDigitCues(1, { correct: false, completed: [], solved: false }, true).filter((cue) => typeof cue === "string"),
+      ...sudokuDigitCues(1, { correct: true, completed: ["row"], solved: false }, true).filter((cue) => typeof cue === "string"),
+      ...sudokuHintCues({ completed: ["row"], solved: true }), sudokuPauseCue(true), sudokuPauseCue(false),
     ];
 
     const used = new Set([...quoted, ...fromRules]);

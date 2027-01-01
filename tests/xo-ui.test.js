@@ -16,17 +16,17 @@ describe("the X-O entry keeps the menu on one screen", () => {
   // It was checked in a real browser at phone sizes from 320x568 to 412x915; these keep what that check relied on.
   const main = read("src/styles/main.css");
 
-  it("is two slim cards side by side, each a mark and a short title, with no description that could wrap onto more lines", () => {
+  it("is three slim cards side by side, each a mark and a short title, with no description that could wrap onto more lines", () => {
     const cards = [...html.matchAll(/<button class="xo-card"[\s\S]*?<\/button>/g)].map((match) => match[0]);
-    expect(cards).toHaveLength(2);
-    expect(html).toMatch(/<div class="xo-cards">\s*<button class="xo-card" id="open-xo"[\s\S]*<button class="xo-card" id="open-ux"[\s\S]*<\/div>/);
+    expect(cards).toHaveLength(3);
+    expect(html).toMatch(/<div class="xo-cards">\s*<button class="xo-card" id="open-xo"[\s\S]*<button class="xo-card" id="open-ux"[\s\S]*<button class="xo-card" id="open-su"[\s\S]*<\/div>/);
     for (const entry of cards) {
       expect(entry.match(/<span class="xo-card-title"/g)).toHaveLength(1);
       expect(entry).not.toContain("description");
       expect(entry).toMatch(/aria-label="[^"]+" data-i18n-aria-label="[a-z]+\.card\.aria"/);
     }
-    const cardKeys = Object.keys(ar).filter((key) => /^(xo|ux)\.card\./.test(key));
-    expect(cardKeys.sort()).toEqual(["ux.card.aria", "ux.card.title", "xo.card.aria", "xo.card.title"]);
+    const cardKeys = Object.keys(ar).filter((key) => /^(xo|ux|su)\.card\./.test(key));
+    expect(cardKeys.sort()).toEqual(["su.card.aria", "su.card.title", "ux.card.aria", "ux.card.title", "xo.card.aria", "xo.card.title"]);
   });
 
   it("are made smaller, and the menu gives up some air, on phones that are not tall", () => {

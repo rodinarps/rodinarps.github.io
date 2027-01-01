@@ -34,10 +34,10 @@ export class App {
   preferencesStore;
   sound;
   soundToggle;
-  xo;
-  ultimate;
+  /** The games with a page of notebook paper (X-O, Ultimate X-O, Sudoku). */
+  notebooks;
 
-  constructor(view, settingsDialog, historyView, history, preferencesStore, preferences, sound, soundToggle, xo, ultimate) {
+  constructor(view, settingsDialog, historyView, history, preferencesStore, preferences, sound, soundToggle, notebooks) {
     this.view = view;
     this.settingsDialog = settingsDialog;
     this.historyView = historyView;
@@ -47,8 +47,7 @@ export class App {
     this.difficulty = preferences.difficulty;
     this.sound = sound;
     this.soundToggle = soundToggle;
-    this.xo = xo;
-    this.ultimate = ultimate;
+    this.notebooks = notebooks;
   }
 
   start() {
@@ -64,10 +63,10 @@ export class App {
     });
     this.soundToggle.bind(() => this.toggleSound());
     this.soundToggle.render(this.sound.enabled);
-    this.xo.bind({ onToggleSound: () => this.toggleSound() });
-    this.xo.renderSound(this.sound.enabled);
-    this.ultimate.bind({ onToggleSound: () => this.toggleSound() });
-    this.ultimate.renderSound(this.sound.enabled);
+    for (const notebook of this.notebooks) {
+      notebook.bind({ onToggleSound: () => this.toggleSound() });
+      notebook.renderSound(this.sound.enabled);
+    }
     this.settingsDialog.onRejectedSubmit = () => this.sound.play("error");
     this.settingsDialog.onStep = (changed) => this.sound.play(stepCue(changed));
     this.historyView.bind({
@@ -89,8 +88,7 @@ export class App {
 
     this.view.setBanner(buildBanner(this.banner));
     this.view.refreshLanguage(this.match);
-    this.xo.refreshLanguage();
-    this.ultimate.refreshLanguage();
+    for (const notebook of this.notebooks) notebook.refreshLanguage();
     if (this.screen === "history") this.renderHistory();
   }
 
@@ -101,11 +99,10 @@ export class App {
     this.sound.setEnabled(enabled);
     this.preferencesStore.save({ sound: enabled });
     this.soundToggle.render(enabled);
-    this.xo.renderSound(enabled);
-    this.ultimate.renderSound(enabled);
+    for (const notebook of this.notebooks) notebook.renderSound(enabled);
     // Turning sound on answers with a tap, so the player hears that it works. Turning it off is silent by nature.
     // The X-O screens have their own tap, in the wooden sound of those games.
-    if (enabled) this.sound.play(this.xo.isOpen || this.ultimate.isOpen ? "xo-tap" : "tap");
+    if (enabled) this.sound.play(this.notebooks.some((notebook) => notebook.isOpen) ? "xo-tap" : "tap");
   }
 
   /** A message in the toast, with the sound that says whether it is good news ("success") or not ("error"). */

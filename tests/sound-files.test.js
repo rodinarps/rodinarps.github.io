@@ -219,6 +219,47 @@ describe("what the files sound like", () => {
     });
   });
 
+  describe("the Sudoku sounds", () => {
+    const su = (cue) => files.get(`su-${cue}.wav`);
+
+    it("write a digit with one stroke: a pencil tick and a plucked C4, where X is two strokes", () => {
+      expect(strokes(su("write"))).toBe(1);
+      const note = strongestNote(su("write"), 0.01, 0.12);
+      expect(note).toBeGreaterThan(250);
+      expect(note).toBeLessThan(275);
+    });
+
+    it("fall when a change is taken back (D6 then G5) and when a digit is wrong (B4 then G4)", () => {
+      const back = [strongestNote(su("undo"), 0.005, 0.065), strongestNote(su("undo"), 0.08, 0.2)];
+      expect(back[1]).toBeLessThan(back[0] * 0.8);
+      const wrong = [strongestNote(su("wrong"), 0.01, 0.1), strongestNote(su("wrong"), 0.14, 0.3)];
+      expect(wrong[0]).toBeGreaterThan(480);
+      expect(wrong[1]).toBeLessThan(wrong[0] * 0.85);
+    });
+
+    it("rise when a row, a column or a box is complete (G5 up to G6)", () => {
+      const first = strongestNote(su("done"), 0.005, 0.065);
+      const last = strongestNote(su("done"), 0.23, 0.4);
+      expect(first).toBeGreaterThan(760);
+      expect(first).toBeLessThan(810);
+      expect(last).toBeGreaterThan(first * 1.8);
+    });
+
+    it("are mirrors for pausing (down) and resuming (up)", () => {
+      const pause = [strongestNote(su("pause"), 0.005, 0.05), strongestNote(su("pause"), 0.07, 0.13)];
+      const resume = [strongestNote(su("resume"), 0.005, 0.05), strongestNote(su("resume"), 0.07, 0.13)];
+      expect(pause[1]).toBeLessThan(pause[0] * 0.8);
+      expect(resume[1]).toBeGreaterThan(resume[0] * 1.25);
+    });
+
+    it("rub the paper for an erasing, with a rougher and higher sound than the pencil of X-O", () => {
+      const rubber = spectrum(su("erase"));
+      const pencil = spectrum(files.get("xo-o.wav"));
+      const centroid = (bins) => bins.reduce((sum, [frequency, power]) => sum + frequency * power, 0) / bins.reduce((sum, [, power]) => sum + power, 0);
+      expect(centroid(rubber)).toBeGreaterThan(centroid(pencil));
+    });
+  });
+
   it("ticks higher and higher: the countdown is the same file played faster, so it needs no extra files", () => {
     // One semitone is a frequency ratio of 2^(1/12); the player gets it from playbackRate = 2^(cents/1200).
     expect(2 ** (COUNTDOWN_SEMITONES / 12)).toBeCloseTo(2 ** (400 / 1200), 10);

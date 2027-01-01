@@ -8,6 +8,14 @@ export function formatTimeLeft(totalSeconds) {
   });
 }
 
+/** 65 -> "01:05", 3725 -> "1:02:05": a time played, which is shown the same in both languages. */
+export function formatClock(totalSeconds) {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return hours > 0 ? `${hours}:${minutes}:${seconds}` : `${minutes}:${seconds}`;
+}
+
 /** 3, 8 -> "38%". Shows a dash when there is nothing to divide by. */
 export function formatPercent(part, total) {
   if (total === 0) return "—";
@@ -21,6 +29,12 @@ export function formatMatchDate(isoDate) {
   const hours = String(date.getHours()).padStart(2, "0");
   const minutes = String(date.getMinutes()).padStart(2, "0");
   return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()} · ${hours}:${minutes}`;
+}
+
+/** "18 Nov 2026": a date without its time, in the visitor's own time zone. */
+export function formatDay(isoDate) {
+  const date = new Date(isoDate);
+  return `${date.getDate()} ${t("date.months").split(",")[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 /** "Time · 10 min", "Rounds · 20" or "Free play" */
@@ -49,4 +63,9 @@ export function formatXoBackupFileName(date = new Date()) {
 /** "rodinarps-ultimate-history-2026-11-18.json" */
 export function formatUltimateBackupFileName(date = new Date()) {
   return backupFileName("rodinarps-ultimate-history", date);
+}
+
+/** "rodinarps-sudoku-history-2026-11-18.json" */
+export function formatSudokuBackupFileName(date = new Date()) {
+  return backupFileName("rodinarps-sudoku-history", date);
 }

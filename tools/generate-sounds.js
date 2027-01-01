@@ -144,6 +144,38 @@ const DESIGN = {
   // A page turns.
   "xo-new": { length: 0.36, parts: [noise(0, 0.3, { bright: 0.35 })] },
   // Saved: two plucked notes rising (G then D), short and bright: it worked.
+  // Sudoku. A digit: a tick of graphite and a plucked C4, which the game plays higher for a bigger digit.
+  "su-write": { length: 0.3, parts: [pencil(0, 0.045, { bright: [0.6, 0.7], grain: 120, gain: 0.45, seed: 51 }), note(0, "C4", 0.22, "pluck", { decay: 0.1 })] },
+  // A note in pencil: a small dry tick, high and quiet.
+  "su-note": { length: 0.07, parts: [note(0, "E6", 0.04, "wood", { decay: 0.015 })] },
+  // A rubber on paper: rougher and brighter than a pencil, with a faster to-and-fro.
+  "su-erase": { length: 0.3, parts: [pencil(0, 0.26, { bright: [0.78, 0.7], grain: 160, scrub: 16, seed: 61 })] },
+  // Falling, the mirror of "saved" (G5 up to D6): the change goes back.
+  "su-undo": { length: 0.24, parts: [note(0, "D6", 0.07, "pluck", { decay: 0.06 }), note(0.07, "G5", 0.14, "pluck", { decay: 0.08 })] },
+  // Two dark notes falling a minor third: wrong.
+  "su-wrong": { length: 0.44, parts: [note(0, "B4", 0.12, "pluckDark", { decay: 0.12 }), note(0.11, "G4", 0.26, "pluckDark", { decay: 0.15, cents: -25 })] },
+  // An open fifth (A and E) with its octave, rising: help, with no promise of a win.
+  "su-hint": {
+    length: 0.52,
+    parts: [note(0, "A5", 0.1, "pluck", { decay: 0.12 }), note(0.09, "E6", 0.36, "pluck", { decay: 0.2 }), note(0.09, "A6", 0.36, "pluck", { gain: 0.35, decay: 0.2 })],
+  },
+  // The G major arpeggio, rising: a unit is complete.
+  "su-done": {
+    length: 0.68,
+    parts: [note(0, "G5", 0.08, "pluck"), note(0.07, "B5", 0.08, "pluck"), note(0.14, "D6", 0.1, "pluck"), note(0.21, "G6", 0.44, "pluck", { decay: 0.18 })],
+  },
+  // A run up the G pentatonic scale, then the chord held: the puzzle is solved.
+  "su-win": {
+    length: 1.65,
+    parts: [
+      note(0, "G5", 0.1, "pluck"), note(0.09, "A5", 0.1, "pluck"), note(0.18, "B5", 0.1, "pluck"), note(0.27, "D6", 0.1, "pluck"),
+      note(0.36, "E6", 0.1, "pluck"), note(0.45, "G6", 1.1, "pluck", { decay: 0.45 }), note(0.45, "D6", 1.1, "pluck", { gain: 0.5, decay: 0.45 }),
+      note(0.45, "B5", 1.1, "pluck", { gain: 0.5, decay: 0.45 }), note(0.45, "G5", 1.1, "pluck", { gain: 0.5, decay: 0.45 }),
+    ],
+  },
+  // Mirrored wooden notes: down to pause, up to resume.
+  "su-pause": { length: 0.15, parts: [note(0, "D5", 0.05, "wood", { decay: 0.03 }), note(0.06, "A4", 0.07, "wood", { decay: 0.035 })] },
+  "su-resume": { length: 0.15, parts: [note(0, "A4", 0.05, "wood", { decay: 0.03 }), note(0.06, "D5", 0.07, "wood", { decay: 0.035 })] },
   "xo-saved": { length: 0.4, parts: [note(0, "G5", 0.08, "pluck", { decay: 0.1 }), note(0.08, "D6", 0.22, "pluck", { decay: 0.14 })] },
   // Win: plucked G major arpeggio (G B D G) rising, then the chord left ringing.
   "xo-win": {

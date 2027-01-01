@@ -81,6 +81,20 @@ export const SOUND_CUES = {
   "xo-saved": { group: "xo-ui", level: "notice", maxMs: 450, event: "A backup is saved or imported, or the history cleared (X-O screen)" },
   "xo-new": { group: "xo-ui", level: "notice", maxMs: 400, event: "A page is turned: the X-O screen opens, or a new round starts" },
   "xo-tap": { group: "xo-ui", level: "ui", maxMs: 100, event: "A button of the X-O screen" },
+
+  // Sudoku is a notebook game too, so it keeps the family (pencil, paper, plucked strings, the keys of G and E) but
+  // has its own sounds. A digit is one pencil tick and one plucked note, not two strokes like the X of X-O, and the
+  // note is higher for a bigger digit (see sudokuWriteCue), so the digits can be told apart by ear.
+  "su-write": { group: "su-mark", level: "notice", maxMs: 350, event: "A digit is written: a pencil tick and a plucked note, higher for a bigger digit" },
+  "su-note": { group: "su-mark", level: "ui", maxMs: 120, event: "A pencil note is turned on or off in a cell" },
+  "su-erase": { group: "su-mark", level: "ui", maxMs: 350, event: "A cell is erased: a rubber on paper" },
+  "su-undo": { group: "su-mark", level: "ui", maxMs: 250, event: "The last change is taken back (the mirror of saving: falling)" },
+  "su-wrong": { group: "su-mark", level: "notice", maxMs: 450, event: "A wrong digit is written (only in a game that shows mistakes)" },
+  "su-hint": { group: "su-result", level: "notice", maxMs: 600, event: "A hint fills a cell" },
+  "su-done": { group: "su-result", level: "result", maxMs: 700, event: "A row, a column or a box is complete and right" },
+  "su-win": { group: "su-result", level: "milestone", maxMs: 1700, event: "The puzzle is solved" },
+  "su-pause": { group: "su-ui", level: "ui", maxMs: 200, event: "The game is paused" },
+  "su-resume": { group: "su-ui", level: "ui", maxMs: 200, event: "The game is resumed" },
 };
 
 export const SOUND_CUE_IDS = Object.keys(SOUND_CUES);
@@ -182,6 +196,44 @@ export function ultimateMoveCues(mark, boardResult, outcome) {
   if (outcome !== null) cues.push(...xoEndCues(outcome));
   else if (boardResult === "x" || boardResult === "o") cues.push("xo-strike");
   return cues;
+}
+
+// Sudoku
+
+/**
+ * How much higher each digit sounds than the note of the file, in cents (100 = one semitone). The steps are the notes of
+ * a major pentatonic scale (C D E G A C D E G), so any digits written one after the other agree with each other.
+ */
+export const SUDOKU_DIGIT_CENTS = [0, 200, 400, 700, 900, 1200, 1400, 1600, 1900];
+
+/** The sound of writing a digit: the same pencil tick and plucked note, higher for a bigger digit. */
+export function sudokuWriteCue(digit) {
+  return { cue: "su-write", detuneCents: SUDOKU_DIGIT_CENTS[digit - 1] };
+}
+
+/**
+ * The sounds of writing a digit, from what the game answered (see sudokuGame.js). A wrong digit is followed by the
+ * falling "wrong" sound, and a right one that completes a row, a column or a box by "done"; the digit that solves the
+ * puzzle is followed by the win. A game that hides its mistakes sounds the same for every digit, right or wrong: a
+ * sound must not tell what the board does not, so only the end of the puzzle sounds (it shows everything anyway).
+ */
+export function sudokuDigitCues(digit, { correct, completed, solved }, showErrors) {
+  const cues = [sudokuWriteCue(digit)];
+  if (solved) cues.push("su-win");
+  else if (!showErrors) return cues;
+  else if (!correct) cues.push("su-wrong");
+  else if (completed.length > 0) cues.push("su-done");
+  return cues;
+}
+
+/** The sounds of a hint: the hint itself, then what the digit it wrote has made of the row, the column or the box, or of the puzzle. */
+export function sudokuHintCues({ completed, solved }) {
+  if (solved) return ["su-hint", "su-win"];
+  return completed.length > 0 ? ["su-hint", "su-done"] : ["su-hint"];
+}
+
+export function sudokuPauseCue(paused) {
+  return paused ? "su-pause" : "su-resume";
 }
 
 /**

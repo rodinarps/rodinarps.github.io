@@ -42,7 +42,7 @@
 
 /* The entries on the home screen: two torn-off corners of the notebook, side by side and slightly crooked. They are one slim line high, because the menu is made to fit a phone screen without scrolling, in both languages. */
 
-.xo-cards { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .75rem; }
+.xo-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .75rem; }
 .xo-card {
   display: flex;
   align-items: center;
@@ -62,8 +62,10 @@
   transition: transform .15s ease, box-shadow .15s ease;
 }
 .xo-cards .xo-card:nth-child(2) { border-radius: .6rem .9rem .7rem 1rem; transform: rotate(.5deg); }
+.xo-cards .xo-card:nth-child(3) { border-radius: 1rem .7rem .6rem .9rem; transform: rotate(-.3deg); }
 .xo-card:hover,
-.xo-cards .xo-card:nth-child(2):hover { transform: rotate(0) translateY(-.125rem); box-shadow: .3125rem .4375rem 0 rgba(43, 42, 51, .35); }
+.xo-cards .xo-card:nth-child(2):hover,
+.xo-cards .xo-card:nth-child(3):hover { transform: rotate(0) translateY(-.125rem); box-shadow: .3125rem .4375rem 0 rgba(43, 42, 51, .35); }
 .xo-card-mark { display: inline-flex; font: 700 1rem/1.2 var(--xo-display); direction: ltr; } /* always "X-O", also in Arabic */
 .xo-card-x { color: var(--xo-red); }
 .xo-card-o { color: var(--xo-blue); }
