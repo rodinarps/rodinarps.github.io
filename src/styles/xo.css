@@ -42,14 +42,15 @@
 
 /* The entries on the home screen: two torn-off corners of the notebook, side by side and slightly crooked. They are one slim line high, because the menu is made to fit a phone screen without scrolling, in both languages. */
 
-.xo-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .75rem; }
+/* The two X-O games side by side, and Sudoku on a row of its own below them */
+.xo-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: .375rem .5rem; margin-top: .625rem; }
 .xo-card {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: .375rem;
   min-width: 0;
-  padding: .5rem .5rem;
+  padding: .375rem .5rem;
   border: 2px solid var(--xo-ink);
   border-radius: .9rem .6rem 1rem .7rem;
   color: var(--xo-ink);
@@ -62,7 +63,7 @@
   transition: transform .15s ease, box-shadow .15s ease;
 }
 .xo-cards .xo-card:nth-child(2) { border-radius: .6rem .9rem .7rem 1rem; transform: rotate(.5deg); }
-.xo-cards .xo-card:nth-child(3) { border-radius: 1rem .7rem .6rem .9rem; transform: rotate(-.3deg); }
+.xo-cards .xo-card:nth-child(3) { grid-column: 1 / -1; border-radius: 1rem .7rem .6rem .9rem; transform: rotate(-.3deg); }
 .xo-card:hover,
 .xo-cards .xo-card:nth-child(2):hover,
 .xo-cards .xo-card:nth-child(3):hover { transform: rotate(0) translateY(-.125rem); box-shadow: .3125rem .4375rem 0 rgba(43, 42, 51, .35); }
@@ -221,6 +222,11 @@ body.xo-open { overflow: hidden; }
 
 @media (max-width: 640px) and (max-height: 800px) {
   .xo-cards { margin-top: .5rem; }
+}
+/* A phone on its side is too short for three rows of entries: the three stand side by side. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .xo-cards { grid-template-columns: repeat(3, 1fr); }
+  .xo-cards .xo-card:nth-child(3) { grid-column: auto; }
 }
 @media (max-width: 300px) {
   .xo-cards { gap: .375rem; }

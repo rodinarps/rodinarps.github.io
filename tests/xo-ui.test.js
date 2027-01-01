@@ -16,7 +16,7 @@ describe("the X-O entry keeps the menu on one screen", () => {
   // It was checked in a real browser at phone sizes from 320x568 to 412x915; these keep what that check relied on.
   const main = read("src/styles/main.css");
 
-  it("is three slim cards side by side, each a mark and a short title, with no description that could wrap onto more lines", () => {
+  it("is three slim cards, each a mark and a short title, with no description that could wrap onto more lines: the two X-O games side by side and Sudoku below them", () => {
     const cards = [...html.matchAll(/<button class="xo-card"[\s\S]*?<\/button>/g)].map((match) => match[0]);
     expect(cards).toHaveLength(3);
     expect(html).toMatch(/<div class="xo-cards">\s*<button class="xo-card" id="open-xo"[\s\S]*<button class="xo-card" id="open-ux"[\s\S]*<button class="xo-card" id="open-su"[\s\S]*<\/div>/);
