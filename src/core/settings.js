@@ -24,3 +24,20 @@ export function validateSetting(mode, typed) {
   const { min, max } = MODE_CONFIG[mode];
   return value >= min && value <= max ? { ok: true, value } : { ok: false };
 }
+
+/** The mode that a dialog offers beside its numbers as "unlimited", or `null` if it offers none. */
+export function unlimitedModeOf(mode) {
+  return MODE_CONFIG[mode]?.unlimitedMode ?? null;
+}
+
+/**
+ * What a dialog gives back for what the player chose: the mode to play and its setting. Choosing "unlimited" (where the
+ * dialog offers it) is the mode that goes with it and no setting; otherwise the typed number must be allowed.
+ */
+export function resolveChoice(mode, { unlimited, typed }) {
+  const unlimitedMode = unlimitedModeOf(mode);
+  if (unlimited && unlimitedMode !== null) return { ok: true, mode: unlimitedMode, setting: 0 };
+
+  const check = validateSetting(mode, typed);
+  return check.ok ? { ok: true, mode, setting: check.value } : { ok: false };
+}

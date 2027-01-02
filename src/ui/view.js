@@ -18,7 +18,6 @@ const COLOR = {
 const MODE_BUTTON_SELECTOR = {
   time: "#choose-time",
   rounds: "#choose-rounds",
-  free: "#choose-free",
 };
 
 /** Everything that touches the main game page lives here. */

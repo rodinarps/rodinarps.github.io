@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { MODE_CONFIG } from "../src/core/constants.js";
-import { isCountedMode, normalizeDigits, validateSetting } from "../src/core/settings.js";
+import { ar } from "../src/i18n/ar.js";
+import { en } from "../src/i18n/en.js";
+import { isCountedMode, normalizeDigits, resolveChoice, unlimitedModeOf, validateSetting } from "../src/core/settings.js";
 
 describe("mode limits", () => {
   it("offers 10, 30, 60 and 90 rounds", () => {
@@ -61,5 +63,40 @@ describe("validateSetting", () => {
 
   it("ignores spaces around a good number", () => {
     expect(validateSetting("rounds", "  30 ")).toEqual({ ok: true, value: 30 });
+  });
+});
+
+describe("unlimited, beside the numbers of the rounds dialog", () => {
+  it("is offered by the rounds dialog, as free play, and by no other", () => {
+    expect(unlimitedModeOf("rounds")).toBe("free");
+    expect(unlimitedModeOf("time")).toBeNull();
+    expect(unlimitedModeOf("free")).toBeNull();
+    expect(isCountedMode(unlimitedModeOf("rounds"))).toBe(false);
+  });
+
+  it("plays free play, with no number, whatever is in the box, when it is chosen", () => {
+    for (const typed of ["10", "", "abc", "0", "1000"]) {
+      expect(resolveChoice("rounds", { unlimited: true, typed })).toEqual({ ok: true, mode: "free", setting: 0 });
+    }
+  });
+
+  it("plays the mode of the dialog, with the number that was typed, when it is not chosen", () => {
+    expect(resolveChoice("rounds", { unlimited: false, typed: "30" })).toEqual({ ok: true, mode: "rounds", setting: 30 });
+    expect(resolveChoice("rounds", { unlimited: false, typed: "٢٥" })).toEqual({ ok: true, mode: "rounds", setting: 25 });
+    expect(resolveChoice("time", { unlimited: false, typed: "15" })).toEqual({ ok: true, mode: "time", setting: 15 });
+  });
+
+  it("refuses a number that is not allowed, and does not let the time dialog turn into free play", () => {
+    expect(resolveChoice("rounds", { unlimited: false, typed: "101" })).toEqual({ ok: false });
+    expect(resolveChoice("rounds", { unlimited: false, typed: "" })).toEqual({ ok: false });
+    expect(resolveChoice("time", { unlimited: true, typed: "70" })).toEqual({ ok: false });
+    expect(resolveChoice("time", { unlimited: true, typed: "20" })).toEqual({ ok: true, mode: "time", setting: 20 });
+  });
+
+  it("has a text for the button and for what it means, in both languages", () => {
+    for (const dictionary of [ar, en]) {
+      expect(dictionary["preset.unlimited"]).toBeTruthy();
+      expect(dictionary["dialog.unlimited.hint"]).toBeTruthy();
+    }
   });
 });

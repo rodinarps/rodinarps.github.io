@@ -7,7 +7,9 @@ Plain JavaScript and CSS: no framework, no build step, no tracking.
 
 ## Features
 
-- **Three modes:** Time (1–60 minutes), Rounds (1–100) and Free Play.
+- **Two modes:** Time (1–60 minutes) and Rounds (1–100). The rounds dialog also has an
+  "Unlimited" button beside its numbers, which is Free Play: no clock, no limit, and you
+  finish the match yourself.
 - **Four difficulty levels:** Easy, Medium, Hard and Extreme.
 - **Arabic and English**, with a right-to-left layout.
 - **X-O and Ultimate X-O** (tic-tac-toe) on notebook-style screens, against

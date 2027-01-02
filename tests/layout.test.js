@@ -102,17 +102,17 @@ describe("the menu fills the card", () => {
     expect(declarations(".mode-grid")).toMatch(/flex:\s*1 1 auto/);
   });
 
-  it("keeps the title and description of the wide free-play card together when it is stretched", () => {
-    const start = rules.indexOf("@media (max-width: 760px) and (min-height: 521px), (max-width: 1100px) and (orientation: portrait)");
-    expect(start).toBeGreaterThan(-1);
-    expect(rules.slice(start, start + 900)).toMatch(/\.mode-free\s*\{[^}]*align-content:\s*center/);
-  });
-
-  it("uses two columns on tablets held upright, and caps the card height when three sit in a row", () => {
-    expect(rules).toMatch(/@media \(max-width: 760px\) and \(min-height: 521px\), \(max-width: 1100px\) and \(orientation: portrait\)/);
+  it("keeps the two mode cards side by side on every screen, and caps their height on wide ones", () => {
+    expect(declarations(".mode-grid")).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
     expect(rules).toMatch(
       /@media \(min-width: 761px\) and \(orientation: landscape\), \(min-width: 1101px\)\s*\{\s*\.mode-grid\s*\{[^}]*max-height/,
     );
+  });
+
+  it("has no card of its own for free play: it is a button in the rounds dialog", () => {
+    expect(rules).not.toContain(".mode-free");
+    expect(rules).not.toMatch(/data-mode="free"/);
+    expect(rules).toMatch(/\.preset-unlimited svg/);
   });
 });
 

@@ -4,7 +4,8 @@ export const MODES = ["time", "rounds", "free"];
 /** Limits and quick choices for the modes that take a number. Free play has none. */
 export const MODE_CONFIG = {
   time: { presets: [5, 10, 15, 30, 60], defaultValue: 10, min: 1, max: 60 },
-  rounds: { presets: [10, 30, 60, 90], defaultValue: 10, min: 1, max: 100 },
+  // Besides its numbers, the rounds dialog offers "unlimited": the same game without a number of rounds, which is free play.
+  rounds: { presets: [10, 30, 60, 90], defaultValue: 10, min: 1, max: 100, unlimitedMode: "free" },
 };
 
 export const SECONDS_PER_MINUTE = 60;

@@ -45,9 +45,15 @@ describe("home screen", () => {
     expect(Object.values(en).join("\n")).not.toContain("learns from your previous moves");
   });
 
-  it("keeps the three game modes and the history button", () => {
-    for (const id of ["choose-time", "choose-rounds", "choose-free", "open-history"]) {
+  it("keeps the two game modes and the history button, and has no card for free play (it is in the rounds dialog)", () => {
+    for (const id of ["choose-time", "choose-rounds", "open-history"]) {
       expect(homeScreen).toContain(`id="${id}"`);
+    }
+    expect(homeScreen).not.toContain("choose-free");
+    expect(homeScreen.match(/class="mode-card /g)).toHaveLength(2);
+    for (const key of ["mode.free.title", "mode.free.description", "mode.free.action", "mode.free.subtitle"]) {
+      expect(Object.hasOwn(ar, key), key).toBe(false);
+      expect(Object.hasOwn(en, key), key).toBe(false);
     }
   });
 

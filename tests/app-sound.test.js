@@ -55,8 +55,9 @@ function setUp({ confirm = true } = {}) {
 
 /** Starts a match the way the player does: through the settings dialog. */
 async function startMatch(context, mode, setting) {
-  context.settingsDialog.open.mockResolvedValueOnce({ setting, difficulty: "easy" });
-  await context.app.chooseSettings(mode);
+  // Free play has no card or dialog of its own: it is "unlimited" in the rounds dialog, which answers with its mode.
+  context.settingsDialog.open.mockResolvedValueOnce({ mode, setting, difficulty: "easy" });
+  await context.app.chooseSettings(mode === "free" ? "rounds" : mode);
   context.sound.log.length = 0;
 }
 
@@ -84,7 +85,7 @@ describe("the sounds of the menus", () => {
 
   it("opens the settings dialog with a sound, and starts the match with the start sound", async () => {
     const context = setUp();
-    context.settingsDialog.open.mockResolvedValueOnce({ setting: 5, difficulty: "easy" });
+    context.settingsDialog.open.mockResolvedValueOnce({ mode: "rounds", setting: 5, difficulty: "easy" });
     await context.app.chooseSettings("rounds");
     expect(context.sound.log).toEqual([["play", "open"], ["stopAll"], ["play", "match-start"]]);
   });
@@ -275,7 +276,7 @@ describe("the sounds of notices", () => {
   it("says no when a finished match cannot be saved, but only the first time, like the toast", async () => {
     const context = setUp();
     context.history.add.mockReturnValue(false);
-    context.settingsDialog.open.mockResolvedValue({ setting: 1, difficulty: "easy" });
+    context.settingsDialog.open.mockResolvedValue({ mode: "rounds", setting: 1, difficulty: "easy" });
     const errors = () => context.sound.log.filter(([kind, cue]) => kind === "play" && cue === "error").length;
 
     await context.app.chooseSettings("rounds");
@@ -337,5 +338,39 @@ describe("a page that is hidden during a timed match", () => {
   it("does nothing when there is no match", () => {
     const { app } = setUp();
     expect(() => app.pauseForHiddenPage()).not.toThrow();
+  });
+});
+
+describe("unlimited, chosen in the rounds dialog", () => {
+  it("starts free play, with its finish button and no clock, and remembers the number of rounds for the next time", async () => {
+    const context = setUp();
+    await startMatch(context, "rounds", 30);
+    context.app.stopTimers();
+    await startMatch(context, "free", 0);
+    expect(context.app.match.mode).toBe("free");
+    expect(context.view.setFinishVisible).toHaveBeenLastCalledWith(true);
+    expect(context.view.setPauseVisible).toHaveBeenLastCalledWith(false);
+    expect(context.app.lastSetting.rounds).toBe(30);
+  });
+
+  it("opens the rounds dialog with unlimited chosen again after a game of it, and with a number after a game of rounds", async () => {
+    const context = setUp();
+    await startMatch(context, "free", 0);
+    context.settingsDialog.open.mockResolvedValueOnce(null);
+    await context.app.chooseSettings("rounds");
+    expect(context.settingsDialog.open).toHaveBeenLastCalledWith("rounds", 10, "easy", true);
+
+    await startMatch(context, "rounds", 60);
+    context.settingsDialog.open.mockResolvedValueOnce(null);
+    await context.app.chooseSettings("rounds");
+    expect(context.settingsDialog.open).toHaveBeenLastCalledWith("rounds", 60, "easy", false);
+  });
+
+  it("never offers unlimited in the time dialog", async () => {
+    const context = setUp();
+    await startMatch(context, "free", 0);
+    context.settingsDialog.open.mockResolvedValueOnce(null);
+    await context.app.chooseSettings("time");
+    expect(context.settingsDialog.open).toHaveBeenLastCalledWith("time", 10, "easy", false);
   });
 });

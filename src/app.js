@@ -20,8 +20,9 @@ export class App {
   lastSetting = {
     time: MODE_CONFIG.time.defaultValue,
     rounds: MODE_CONFIG.rounds.defaultValue,
-    free: 0,
   };
+  /** Whether the last game of the rounds dialog was "unlimited", so the dialog opens with it chosen again. */
+  lastUnlimited = false;
 
   clock = new RepeatingTimer();
   autoReturnHome = new DelayedAction();
@@ -125,7 +126,7 @@ export class App {
 
   async chooseSettings(mode) {
     this.sound.play("open");
-    const result = await this.settingsDialog.open(mode, this.lastSetting[mode], this.difficulty);
+    const result = await this.settingsDialog.open(mode, this.lastSetting[mode], this.difficulty, mode === "rounds" && this.lastUnlimited);
     if (result === null) {
       this.sound.play("close");
       return;
@@ -133,13 +134,14 @@ export class App {
 
     this.difficulty = result.difficulty;
     this.preferencesStore.save({ difficulty: result.difficulty });
-    this.startMatch(mode, result.setting, result.difficulty);
+    if (mode === "rounds") this.lastUnlimited = result.mode !== mode;
+    this.startMatch(result.mode, result.setting, result.difficulty);
   }
 
   startMatch(mode, setting, difficulty) {
     this.stopTimers();
     this.sound.stopAll();
-    this.lastSetting[mode] = setting;
+    if (mode in this.lastSetting) this.lastSetting[mode] = setting;
     const match = new Match(mode, setting, difficulty);
     this.match = match;
     this.screen = "game";

@@ -43,7 +43,6 @@ const ICON_NAMES = [
 export const MODE_ICON = {
   time: "clock",
   rounds: "rows-3",
-  free: "infinity",
 };
 
 /** Prepares an icon's SVG text for inlining: no comments, no size or namespace, hidden from screen readers. */
